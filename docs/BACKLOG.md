@@ -38,7 +38,7 @@
 
 - [ ] Real-time hygiene in `RenderAudioSamples`: pre-allocate the mix buffers and avoid taking lane/mixer mutexes in the DeckLink callback (measured maximum 0.333 ms, not urgent).
 - [ ] External BeginFrame prototype (`--external-begin-frame`, off by default): repeat the `begin-frame-probe` when [CEF#4317](https://github.com/chromiumembedded/cef/pull/4317) ships in a CEF release, then decide whether to enable it.
-- [ ] Per-source A/V timing contracts (audit §10.19), needed for certified A/V rather than a calibrated default.
+- [ ] Per-source A/V timing contracts, needed for certified A/V rather than a calibrated default.
 - [ ] Multi-layer composition timestamp: it follows the most recent layer paint, which widens A/V dispersion with animated overlays.
 
 ## Distribution/platform work

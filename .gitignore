@@ -11,3 +11,6 @@ __pycache__/
 
 # Internal development notes, kept locally only
 docs/AUDITORIA-*.md
+
+# Local notes for AI coding sessions (personal context, not published)
+CLAUDE.md

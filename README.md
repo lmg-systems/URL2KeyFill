@@ -29,7 +29,7 @@ CEF uses a separate temporary incognito profile and `use-mock-keychain` on macOS
 
 ## Build and verify
 
-See [BUILD](docs/BUILD.md), [architecture and audio timing](docs/ARCHITECTURE.md), [hardware connections](docs/HARDWARE.md), [validation evidence](docs/VALIDATION.md) and [remaining work](docs/BACKLOG.md).
+See [BUILD](docs/BUILD.md), [architecture and audio timing](docs/ARCHITECTURE.md), [hardware connections](docs/HARDWARE.md), [validation evidence](docs/VALIDATION.md), [remaining work](docs/BACKLOG.md) and the [roadmap](docs/ROADMAP.md).
 
 The interface uses bundled HTML/CSS in a restricted native WKWebView; the video pages use CEF, not Safari or installed Google Chrome. Native code owns rendering buffers, device output and configuration.
 
