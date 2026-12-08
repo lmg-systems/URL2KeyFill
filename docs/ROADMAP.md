@@ -13,9 +13,6 @@ Portuguese:
   (`01_Barras_RGB.html`, `02_Escala_de_Cinzentos.html`, ..., `11_Silencio_Digital.html`)
   and the texts they show on screen (for example "GEOMETRIA E MOVIMENTO", "Círculo sem
   deformação..."). These matter most: they go out on SDI.
-- **Interface components** (`components/`): READMEs, preview pages and some
-  accessibility labels (for example "Definir ganho para..." in `gain-slider.js`);
-  `components/texture-comparison.html`.
 - **Documents:** `docs/AV-TEST.md`, `assets/branding/README.md` (also the logo file
   names, such as `logo-fundos-claros.*`).
 - **Tests and tools:** `tests/UIControls.js`, `tools/av-test/template.html`,
@@ -39,10 +36,13 @@ SwitcherHUB (simulator and proxy for Blackmagic Design ATEM switchers, also by
 LMG-Systems) is the twin of URL2KeyFill: same visual concept and same layered
 architecture (portable core, native host per platform, "Studio Rack" HTML/CSS interface).
 
-- The Studio Rack components in `components/` (`studio-button`, `gain-slider`,
-  `audio-level-meter`) should move to a shared place (for example the LMG-Systems design
-  system), used by both applications, so they do not drift apart.
-- Changes to the shared look are made once and adopted by both.
+- The Studio Rack look and its controls (`studio-button`, `gain-slider`,
+  `audio-level-meter`) now live in the Studio module of the LMG-Systems Design System.
+  URL2KeyFill uses a vendored copy (`vendor/lg-design-system/`), embedded into
+  `assets/interface.html` by `tools/sync-ui-controls.py`; the former `components/` folder
+  is gone.
+- Changes to the shared look are made once, in the Design System, and adopted by both.
+- Still to do: SwitcherHUB adopts the same module when it gets its interface.
 
 ## 3. Remote interface
 

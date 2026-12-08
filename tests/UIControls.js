@@ -5,17 +5,17 @@ async function testAudioControls() {
   const settle = () => new Promise(resolve => setTimeout(resolve, 25));
   const sent = () => JSON.parse(q('#test-events').textContent);
   const results = [];
-  // The application and autonomous buttons consume the same graphite CSS.
+  // Native buttons and <studio-button> take their finish from the same Studio module stylesheet.
   const compareButton=(native,attributes)=>{
     const component=document.createElement('studio-button');
-    for(const [name,value] of Object.entries({skin:'graphite',...attributes}))component.setAttribute(name,value);
+    for(const [name,value] of Object.entries(attributes))component.setAttribute(name,value);
     component.textContent=native.textContent;
     component.style.cssText='position:fixed;left:-10000px;top:0';document.body.append(component);
     const a=getComputedStyle(native),b=getComputedStyle(component.shadowRoot.querySelector('button'));
     for(const property of ['backgroundImage','borderTopColor','borderRadius','boxShadow','color'])assert(a[property]===b[property],'Shared button paint: '+property);
     component.remove();
   };
-  compareButton(q('[data-action=audio]'),{square:'',variant:'normal'});
+  compareButton(q('[data-action=audio]'),{square:''});
   compareButton(q('[data-action=image]'),{square:'',variant:'amber'});
   compareButton(q('[data-action=delete-layer]'),{variant:'delete'});
   const savedDevice=fixture.device;

@@ -1,0 +1,560 @@
+/* ==========================================================================
+   LMG-Systems Design System — Studio module ("Studio Rack")
+   --------------------------------------------------------------------------
+   Dark hardware-style interface for studio / broadcast applications: graphite
+   chassis, matte keys with illuminated legends, LED lenses, recessed monitor,
+   recessed drawers, audio faders and level meters.
+
+   Extracted from URL2KeyFill (assets/interface.html + components/). It is a
+   STANDALONE module: it does not need lg-design-system.css and the other
+   builds do not need it, so projects that do not use it carry no weight.
+
+   Usage:  <div class="lg-studio sr-rack"> <div class="sr-chassis"> … </div> </div>
+     • .lg-studio  = scope: tokens, typography, form controls. Nothing outside
+                     it is affected.
+     • .sr-rack    = the rack itself (feet, container for the breakpoints).
+     • Class names keep the sr- prefix of the source application, so an
+       application that already uses them adopts this file without renaming.
+   Pairs with: lg-design-system-studio.js (faders, meters, <studio-button>,
+               drawers, toggles, tooltips). The CSS works without it.
+
+   Not included on purpose (they belong to each application):
+     • -webkit-app-region (window dragging in native shells);
+     • removal of focus outlines — this file shows a discreet amber ring.
+
+   LG-DS-STUDIO-BUILD: 2026-11-16.1
+   ========================================================================== */
+
+/* ── 1. Scope and tokens ─────────────────────────────────────────────────── */
+.lg-studio {
+  --lg-studio-build: "2026-11-16.1";
+
+  /* Geometry. --studio-key-size is the public knob; everything else follows. */
+  --sr-key-size: var(--studio-key-size, 62px);
+  --sr-screen-height: calc(4 * var(--sr-key-size) - 38px);
+  --sr-monitor-width: calc(var(--sr-screen-height) * 16 / 9 + 84px);
+  --sr-column-height: calc(4 * var(--sr-key-size) + 36px);
+
+  /* Graphite material: key face, edge and relief (shared by keys, buttons, rows). */
+  --studio-face: radial-gradient(ellipse at 35% 0%, #67707925, transparent 75%), linear-gradient(135deg, #434b53, #30373f 55%, #262c33);
+  --studio-edge: #101418;
+  --studio-relief: inset 0 1px 1px #c5d0da3b, inset 1px 0 1px #c5d0da16, inset -2px -3px 4px #05080c88, 0 1px 0 #080b0d, 1px 3px 3px #000a, -1px -1px 1px #090c10;
+  --sr-relief: var(--studio-relief);
+
+  /* LED lenses. */
+  --sr-led-white: radial-gradient(circle at 35% 30%, #fff, #d9dee4 55%, #939da9);
+  --sr-led-green: radial-gradient(circle at 35% 30%, #dcffe5, #69e78e 55%, #27994b);
+  --sr-led-red: radial-gradient(circle at 35% 30%, #ffd6ce, #f2796c 55%, #b42c28);
+  --sr-led-white-glow: 0 0 4px #ffffff35, inset 0 0 1px #fff;
+  --sr-led-green-glow: 0 0 5px #69e78e9c;
+  --sr-led-red-glow: 0 0 5px #f2796c9c;
+
+  /* Text and signal colours. */
+  --sr-text: #eef1f5;
+  --sr-text-key: #adb4bb;
+  --sr-text-button: #c5cdd5;
+  --sr-text-caption: #aebdd0;
+  --sr-text-muted: #9aabbd;
+  --sr-accent: #e4ad54;
+  --sr-amber: #ffd077;
+  --sr-red: #ff1427;
+  --sr-green: #88f5a7;
+  --sr-coral: #ff9b8e;
+  --sr-live: #ff2535;
+  --sr-paused: #edc06b;
+  --sr-focus: #edc06b;
+
+  /* Wells: selects, inputs, drawers. */
+  --sr-well: #171e26;
+  --sr-well-border: #546172;
+  --sr-input: #17212c;
+  --sr-input-border: #7c8ea5;
+
+  --sr-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  font-family: var(--sr-font);
+  color: var(--sr-text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lg-studio, .lg-studio * { box-sizing: border-box; }
+.lg-studio [hidden] { display: none !important; }
+.lg-studio i { font-style: normal; }
+.lg-studio :is(button, input, select, summary, a):focus-visible { outline: 1px solid var(--sr-focus); outline-offset: 2px; }
+
+/* ── 2. Rack and chassis ─────────────────────────────────────────────────── */
+/* Width breakpoints follow the rack's own width, not the window. */
+.lg-studio.sr-rack, .lg-studio .sr-rack {
+  position: relative; isolation: isolate; transform-origin: 0 0;
+  container-type: inline-size; padding: 0 0 7px;
+}
+/* Feet. */
+.lg-studio.sr-rack::before, .lg-studio.sr-rack::after,
+.lg-studio .sr-rack::before, .lg-studio .sr-rack::after {
+  content: ""; position: absolute; bottom: 0; width: 72px; height: 10px; z-index: -1; pointer-events: none;
+  background: linear-gradient(#191b1d, #08090a);
+  clip-path: polygon(0 0, 100% 0, 90% 85%, 78% 100%, 22% 100%, 10% 85%);
+}
+.lg-studio.sr-rack::before, .lg-studio .sr-rack::before { left: 13%; }
+.lg-studio.sr-rack::after, .lg-studio .sr-rack::after { right: 13%; }
+
+/* Graphite facade. The gradient covers the front only; drawers hang below it.
+   The script keeps --studio-front-height equal to the real front height. */
+.lg-studio .sr-chassis {
+  position: relative; isolation: isolate; overflow: hidden;
+  background-color: #0b0d10;
+  background-image: linear-gradient(180deg, #232528 0%, #202225 5%, #1b1d20 17%, #141619 40%, #0e1013 70%, #090b0e 94%, #07090c 100%);
+  background-size: 100% var(--studio-front-height, calc(4 * var(--sr-key-size) + 87px));
+  background-repeat: no-repeat;
+  border: 1px solid; border-color: #474b50 #1b2025 #070a0d #30353b; border-radius: 13px;
+  box-shadow: inset 0 1px 1px #c0c8d026, inset 0 -10px 16px #03070c66;
+}
+.lg-studio .sr-front {
+  position: relative; isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--sr-front-columns, minmax(180px, 204px) 134px minmax(135px, 1fr) var(--sr-monitor-width));
+  gap: 22px; padding: 27px 24px 24px; align-items: stretch;
+  border-radius: 11px 11px 0 0;
+  background: radial-gradient(ellipse 160% 100% at 35% -10%, #c0c4c908, transparent 70%);
+}
+.lg-studio .sr-front > * { position: relative; z-index: 3; }
+/* Sheen. */
+.lg-studio .sr-front::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, #d9e0e509, transparent 24%, transparent 70%, #00000030);
+}
+/* Fine grain. */
+.lg-studio .sr-front::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888888' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-size: 100px 100px; opacity: .14; filter: contrast(1.1); mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(#000, #0009); mask-image: linear-gradient(#000, #0009);
+}
+
+/* ── 3. Identity column ──────────────────────────────────────────────────── */
+.lg-studio .sr-identity { display: flex; flex-direction: column; align-items: start; gap: 20px; min-width: 0; }
+.lg-studio .sr-logo { font-size: 21px; font-weight: 600; letter-spacing: -1px; white-space: nowrap; }
+.lg-studio .sr-logo > span { color: var(--sr-accent); }
+.lg-studio .sr-logo small { display: block; font-size: 11px; letter-spacing: 1px; font-weight: 400; margin-top: 4px; color: #aeb9c6; }
+.lg-studio .sr-caption { font-size: 11px; letter-spacing: .65px; line-height: 1.4; color: #b9c3cf; font-weight: 400; }
+.lg-studio .sr-caption > .sr-led { margin-right: 5px; vertical-align: middle; }
+.lg-studio .sr-device strong { display: block; font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: 0; margin-top: 6px; color: #e1e8f1; }
+.lg-studio .sr-identity > .sr-power { margin-top: auto; }
+
+/* ── 4. Keys and buttons ─────────────────────────────────────────────────── */
+.lg-studio button { font: 500 11px var(--sr-font); letter-spacing: .3px; cursor: default; }
+.lg-studio button:disabled { opacity: .45; }
+
+/* Square key. */
+.lg-studio .sr-key {
+  width: var(--sr-key-size); height: var(--sr-key-size);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  padding: 5px; white-space: nowrap;
+  background: var(--studio-face); border: 1px solid var(--studio-edge); border-radius: 9px; box-shadow: var(--studio-relief);
+  color: var(--sr-text-key); text-shadow: 0 1px 1px #0005;
+}
+.lg-studio .sr-key:active { transform: translateY(1px); }
+.lg-studio .sr-key > span { text-align: center; line-height: 1.35; }
+.lg-studio .sr-key > i { font-size: 22px; line-height: 1; }
+.lg-studio .sr-key svg { width: 18px; height: 18px; }
+/* Illuminated legends. An expanded key (it opened a drawer) lights amber by itself. */
+.lg-studio .sr-key.sr-amber, .lg-studio .sr-key[aria-expanded="true"] { color: var(--sr-amber); text-shadow: 0 0 2px #ffc15b70, 0 0 8px #ffad2230; }
+.lg-studio .sr-key.sr-red { color: var(--sr-red); text-shadow: 0 0 2px #ff0b2380, 0 0 8px #ff001d33; }
+.lg-studio .sr-key.sr-green { color: var(--sr-green); text-shadow: 0 0 4px #69e78e50; }
+/* A key that stays solid while disabled: only its legend goes out. A blank key fills a gap. */
+.lg-studio .sr-key:is(.sr-solid, .sr-dummy):disabled { opacity: 1; }
+.lg-studio .sr-key.sr-solid:disabled > span { opacity: .22; text-shadow: none; }
+/* Key matrix: two columns of keys. */
+.lg-studio .sr-matrix { display: grid; grid-template-columns: repeat(var(--sr-matrix-columns, 2), var(--sr-key-size)); gap: 12px 10px; }
+.lg-studio .sr-controls { align-self: start; }
+
+/* POWER symbol (inline SVG, see the README for the markup). */
+.lg-studio .sr-power-icon {
+  display: block; width: 22px; height: 22px; flex: 0 0 22px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+  color: var(--sr-green); filter: drop-shadow(0 0 2px #69e78eaa) drop-shadow(0 0 5px #69e78e66);
+}
+/* Armed (a second press confirms) or refused while on air: red symbol, blinking for 5 s. */
+.lg-studio .sr-power:is(.is-armed, .is-air-warning) .sr-power-icon { color: #ff6f61; filter: drop-shadow(0 0 2px #ff5a4caa) drop-shadow(0 0 5px #ff5a4c66); }
+.lg-studio .sr-power.is-air-warning .sr-power-icon { animation: sr-power-blink 1s step-end 5; }
+@keyframes sr-power-blink { 50% { opacity: .15; } }
+
+/* Rectangular button. */
+.lg-studio .sr-small-button {
+  min-height: 36px; padding: 8px 14px;
+  background: var(--studio-face); border: 1px solid var(--studio-edge); border-radius: 6px; box-shadow: var(--studio-relief);
+  color: var(--sr-text-button);
+}
+.lg-studio :is(.sr-key, .sr-small-button):active:not(:disabled) { box-shadow: inset 0 1px 3px #0008, 0 1px 1px #0009; }
+.lg-studio .sr-small-button:is(.sr-delete, .sr-quit) { color: var(--sr-coral); }
+.lg-studio .sr-small-button.sr-delete { text-shadow: 0 0 5px #ff66551f; }
+.lg-studio .sr-small-button.sr-delete.is-armed { background: linear-gradient(#b0463d, #80281f); border-color: #ec8576; color: #fff; text-shadow: none; }
+/* Button with a status LED. */
+.lg-studio .sr-led-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 39px; padding: 10px 16px; white-space: nowrap; }
+/* Text-only button (CLOSE ×, DIAGNOSTICS ⌄). */
+.lg-studio .sr-text-button { color: #adbdcf; background: transparent; border: 0; padding: 6px; font-size: 11px; min-height: 30px; }
+
+/* ── 5. LEDs ─────────────────────────────────────────────────────────────── */
+/* All round LEDs share size, lens and glow. White = idle. */
+.lg-studio :is(.sr-led, .sr-air-dot, .sr-visibility-light, .sr-status-led) {
+  display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%;
+  background: var(--sr-led-white); box-shadow: var(--sr-led-white-glow);
+}
+/* Green: device present, row active, LED button pressed. */
+.lg-studio .sr-led:not(.sr-offline),
+.lg-studio .sr-layer-row:not(.is-off) .sr-visibility-light,
+.lg-studio .sr-led-button[aria-pressed="true"] .sr-status-led,
+.lg-studio .sr-status-led.is-green { background: var(--sr-led-green); box-shadow: var(--sr-led-green-glow); }
+/* Red: on air, and pressed LED buttons that mean "cut" (MUTE, MONO): add .sr-led-red. */
+.lg-studio .sr-air-dot:not(.not-live),
+.lg-studio .sr-led-button.sr-led-red[aria-pressed="true"] .sr-status-led,
+.lg-studio .sr-status-led.is-red { background: var(--sr-led-red); box-shadow: var(--sr-led-red-glow); }
+/* Unlit lens. */
+.lg-studio .sr-status-led.is-off { background: #303841; box-shadow: inset 0 1px 2px #0009; }
+
+/* ── 6. Row list (layers, sources, scenes) ───────────────────────────────── */
+.lg-studio .sr-layer-list {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  width: calc(100% + 8px); height: var(--sr-column-height); min-height: var(--sr-column-height);
+  overflow-y: auto; overflow-x: hidden; padding: 0 2px 6px 0;
+  scrollbar-width: thin; scrollbar-color: #647180 transparent; overscroll-behavior: contain; touch-action: pan-y;
+}
+.lg-studio .sr-layer-list::-webkit-scrollbar { width: 6px; }
+.lg-studio .sr-layer-list::-webkit-scrollbar-thumb { background: #647180; border-radius: 3px; }
+.lg-studio .sr-layer-row {
+  position: relative; width: calc(100% - 10px); display: flex; align-items: center; gap: 5px;
+  min-height: 42px; height: 42px; flex: 0 0 auto;
+  background: var(--studio-face); border: 1px solid var(--studio-edge); border-radius: 6px; box-shadow: var(--studio-relief);
+  color: #e0e6ef; touch-action: none;
+}
+.lg-studio .sr-layer-row.is-off { color: #b7c2cf; }
+.lg-studio .sr-layer-row.is-dragging { opacity: .25; }
+.lg-studio .sr-layer-toggle {
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; align-self: stretch;
+  background: transparent; border: 0; color: inherit; padding: 9px 12px 9px 11px; text-align: left; letter-spacing: 0;
+}
+.lg-studio .sr-layer-number { color: #aab8c8; font-size: 11px; font-variant-numeric: tabular-nums; flex: none; }
+.lg-studio .sr-layer-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; user-select: none; }
+.lg-studio .sr-visibility-light { margin-left: auto; }
+.lg-studio .sr-audio-meter + .sr-visibility-light { margin-left: 3px; }
+.lg-studio .sr-link { flex: 0 0 29px; height: 38px; display: flex; align-items: center; justify-content: center; background: transparent; color: #bacbbf; border: 0; border-left: 1px solid #82908730; border-radius: 0 4px 4px 0; padding: 5px; }
+.lg-studio .sr-link svg { width: 14px; height: 14px; }
+.lg-studio .sr-link:hover { background: #ffffff0a; color: #fff0da; }
+/* Drag and drop: insertion line and the row that follows the pointer. */
+.lg-studio .sr-drop-line { position: absolute; left: -5px; right: -5px; height: 3px; background: #efbd73; pointer-events: none; z-index: 7; box-shadow: 0 0 10px #efbd7340; border-radius: 2px; }
+.lg-studio .sr-drag-ghost { position: absolute; z-index: 30; opacity: .95; pointer-events: none; box-shadow: 0 10px 25px #0008; transform: rotate(-1deg); }
+/* Rename in place. */
+.lg-studio .sr-rename { min-width: 0; max-width: 100%; width: 100%; font: 400 12px var(--sr-font); color: #fff0d5; background: #20272d; border: 1px solid #8a9bad; border-radius: 3px; padding: 6px; }
+
+/* ── 7. Monitor ──────────────────────────────────────────────────────────── */
+.lg-studio .sr-monitor { min-width: 0; align-self: start; }
+.lg-studio .sr-monitor-row {
+  height: var(--sr-column-height); display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sr-key-size); grid-template-rows: minmax(0, 1fr);
+  gap: 12px; align-items: start;
+}
+/* Asymmetric recess: left + right borders are 10 px in total. */
+.lg-studio .sr-lcd {
+  display: grid; grid-template-rows: 64px minmax(0, 1fr); height: 100%; min-width: 0; overflow: hidden;
+  background: #080c12;
+  border-style: solid; border-width: 5px 8px 5px 2px; border-radius: 8px;
+  border-color: #10151b #202830 #252f39 #39434e;
+  box-shadow: -1px 0 0 #89939e6b, 1px 0 0 #57616c55, 0 -1px 1px #151a20, 0 1px 1px #5d68734a, inset -2px 0 2px #000c, inset 0 2px 3px #000b;
+}
+/* Status banner: configuration strip + tally. */
+.lg-studio .sr-lcd-top { display: grid; grid-template-rows: 25px minmax(0, 1fr); min-width: 0; background: #080c12; color: #bfcbd9; box-shadow: inset 0 -1px 0 #46515e; }
+.lg-studio .sr-monitor-config {
+  display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: stretch;
+  background: #080c12; border-bottom: 1px solid #293440;
+  font-size: 11px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lg-studio .sr-monitor-config > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; text-align: center; }
+.lg-studio .sr-monitor-config > span + span { border-left: 1px solid #293440; }
+/* Tally: data-state = stopped (default) | live | paused. */
+.lg-studio .sr-monitor-air {
+  --sr-air-color: #bfcbd9; --sr-air-bg: transparent;
+  display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 6px;
+  color: var(--sr-air-color); font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: .5px; white-space: nowrap;
+}
+.lg-studio :is(.sr-monitor-air, .sr-solo-tally)[data-state="live"] { --sr-air-color: var(--sr-live); }
+.lg-studio :is(.sr-monitor-air, .sr-solo-tally)[data-state="paused"] { --sr-air-color: var(--sr-paused); }
+/* Refused action while on air: the tally blinks inverted for 5 s. */
+.lg-studio :is(.sr-monitor-air, .sr-solo-tally).is-air-warning { animation: sr-air-invert 1s step-end 5; }
+.lg-studio .sr-solo-tally.is-air-warning .sr-air-dot { visibility: hidden; }
+@keyframes sr-air-invert { 0% { background: #ff2535; color: #000; } 50% { background: var(--sr-air-bg); color: var(--sr-air-color); } }
+/* Picture: checkerboard = transparency. Put the image, video or canvas inside. */
+.lg-studio .sr-picture {
+  position: relative; min-height: 0; aspect-ratio: 16 / 9; isolation: isolate; overflow: hidden;
+  background-color: #262e38;
+  background-image: conic-gradient(#333d49 25%, transparent 0 50%, #333d49 0 75%, transparent 0);
+  background-size: 9px 9px;
+}
+.lg-studio .sr-picture > :is(img, video, canvas, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }
+.lg-studio .is-key .sr-picture { background: #07090c; }
+/* Column beside the monitor: view keys, then the master meter down to the bottom. */
+.lg-studio .sr-view-buttons { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.lg-studio .sr-view-buttons > .sr-key { flex: 0 0 var(--sr-key-size); }
+.lg-studio .sr-master-audio { flex: 1; min-height: 0; margin: 0; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lg-studio .sr-master-meter-slot { display: flex; flex: 1; min-height: 0; justify-content: center; width: 100%; contain: size; }
+
+/* Monitor-only view: the picture fills the window; controls appear on hover. */
+.lg-studio.sr-view-monitor, .lg-studio .sr-rack.sr-view-monitor { padding: 0; }
+.lg-studio.sr-view-monitor::before, .lg-studio.sr-view-monitor::after, .lg-studio.sr-view-monitor .sr-chassis,
+.lg-studio .sr-rack.sr-view-monitor::before, .lg-studio .sr-rack.sr-view-monitor::after, .lg-studio .sr-rack.sr-view-monitor .sr-chassis { display: none; }
+.lg-studio .sr-solo { position: fixed; inset: 0; font-size: 11px; }
+.lg-studio .sr-solo-picture { position: absolute; inset: 0; }
+.lg-studio .sr-solo-tally {
+  --sr-air-color: #bfcbd9; --sr-air-bg: #0b0f13cc;
+  position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 4px; background: var(--sr-air-bg); color: var(--sr-air-color);
+  font-weight: 600; letter-spacing: .5px; white-space: nowrap;
+}
+.lg-studio .sr-solo-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border-radius: 5px; background: #0b0f13d9; opacity: 0; transition: opacity .15s; }
+.lg-studio .sr-solo-format { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bfcbd9; }
+.lg-studio .sr-solo-bar button { min-height: 24px; padding: 3px 9px; border-radius: 4px; border: 1px solid #6c747f; background: linear-gradient(#4e5c6c, #354353); color: #ecf2f9; white-space: nowrap; }
+.lg-studio .sr-solo-bar button[aria-pressed="true"] { color: var(--sr-amber); text-shadow: 0 0 2px #ffc15b70, 0 0 8px #ffad2230; }
+.lg-studio .sr-solo-meter { position: absolute; top: 8px; right: 8px; bottom: 48px; display: flex; opacity: 0; transition: opacity .15s; }
+.lg-studio .sr-solo:is(:hover, :focus-within) :is(.sr-solo-bar, .sr-solo-meter) { opacity: 1; }
+
+/* ── 8. Drawers ──────────────────────────────────────────────────────────── */
+/* Recessed tray below the facade; .open slides it down. */
+.lg-studio .sr-drawer {
+  position: relative; isolation: isolate; border-radius: 0;
+  display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms cubic-bezier(.22, .7, .25, 1);
+  background: linear-gradient(180deg, #0a0e13 0, #121920 10px, #192129 32px, #1b232b 100%);
+  box-shadow: inset 5px 0 8px #03070b66, inset -5px 0 8px #03070b66;
+}
+.lg-studio .sr-drawer.open { grid-template-rows: 1fr; }
+/* Dark contact edge under the facade, fading into the tray. */
+.lg-studio .sr-drawer::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 14px; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, #020407cc, #03070b66 35%, transparent);
+  box-shadow: inset 0 1px 0 #000b;
+}
+.lg-studio .sr-drawer-inner { overflow: hidden; visibility: hidden; transition: visibility 300ms; }
+.lg-studio .sr-drawer.open .sr-drawer-inner { visibility: visible; }
+.lg-studio :is(.sr-drawer-body, .sr-settings, .sr-layer-editor) { padding: 18px 24px 22px; border-top: 1px solid #06090d; }
+.lg-studio .sr-drawer-heading { display: flex; justify-content: space-between; align-items: center; color: #bfcbda; letter-spacing: .7px; font-size: 11px; margin-bottom: 16px; }
+/* Small note inside the heading; .is-end pushes it (and what follows) to the right. */
+.lg-studio :is(.sr-drawer-note, .sr-listen-label, .sr-version) { font-size: 10px; letter-spacing: 0; margin: 0 12px; color: var(--sr-text-muted); }
+.lg-studio :is(.sr-drawer-note.is-end, .sr-version) { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .lg-studio .sr-drawer, .lg-studio .sr-drawer-inner { transition: none; } }
+
+/* ── 9. Fields ───────────────────────────────────────────────────────────── */
+.lg-studio label { display: flex; flex-direction: column; gap: 7px; font-size: 11px; letter-spacing: .8px; color: var(--sr-text-caption); min-width: 0; }
+.lg-studio .sr-fields { display: grid; grid-template-columns: var(--sr-fields-columns, repeat(auto-fit, minmax(150px, 1fr))); gap: 16px; align-items: start; }
+.lg-studio .sr-field-caption { display: flex; align-items: center; min-height: 22px; }
+/* A button in the field row sits at the height of the selects (22 px caption + 7 px gap). */
+.lg-studio .sr-fields > .sr-small-button { align-self: start; justify-self: start; margin-top: 29px; height: 39px; min-height: 39px; padding: 0 14px; letter-spacing: .8px; }
+
+.lg-studio select {
+  appearance: none; -webkit-appearance: none; display: block; width: 100%; min-width: 0;
+  background: var(--sr-well); color: #e3ebf5; border: 1px solid var(--sr-well-border); border-radius: 4px;
+  padding: 11px 36px 11px 12px; font: 400 12px var(--sr-font); box-shadow: inset 0 2px 4px #0003;
+}
+.lg-studio select:disabled { opacity: .65; }
+/* The wrapper draws the chevron; an <i> placeholder left inside it is ignored. */
+.lg-studio .sr-select-wrap { position: relative; display: block; min-width: 0; }
+.lg-studio .sr-select-wrap > i { display: none; }
+.lg-studio .sr-select-wrap::after {
+  content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 12px; height: 8px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c6d3e4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 8px no-repeat;
+}
+/* Text input (names, URLs): brighter edge than the wells. */
+.lg-studio :is(.sr-input, .sr-name-input, .sr-url-input) {
+  min-width: 0; width: 100%; padding: 10px; font: 400 13px var(--sr-font);
+  background: var(--sr-input); color: #e7effa; border: 1px solid var(--sr-input-border); border-radius: 3px;
+}
+/* Number input: same well as the selects. Native steppers follow the dark rack. */
+.lg-studio input[type="number"] { color-scheme: dark; }
+.lg-studio .sr-number {
+  width: 100%; min-width: 0; max-width: 150px; padding: 10px 12px; font: 400 13px var(--sr-font);
+  background: var(--sr-well); color: #e3ebf5; border: 1px solid var(--sr-well-border); border-radius: 4px;
+}
+/* Collapsed "Advanced" block and explanatory text. */
+.lg-studio details { margin-top: 16px; color: #b8c7da; font-size: 11px; }
+.lg-studio details label { max-width: 180px; margin-top: 12px; }
+.lg-studio :is(.sr-hint, .sr-timing-hint) { font-size: 12px; color: #afbdcf; line-height: 1.5; }
+/* Editor row: name | wide field | button, and a select + input pair. */
+.lg-studio .sr-layer-fields { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2.2fr) auto; align-items: end; gap: 16px; }
+.lg-studio .sr-url-combobox { display: grid; grid-template-columns: minmax(160px, .8fr) minmax(0, 1.2fr); gap: 12px; min-width: 0; align-items: stretch; }
+/* Action row at the bottom of a drawer; DELETE keeps to the left. */
+.lg-studio :is(.sr-actions, .sr-editor-actions) { display: flex; justify-content: end; gap: 10px; margin-top: 14px; }
+.lg-studio :is(.sr-actions, .sr-editor-actions) > .sr-delete { margin-right: auto; }
+
+/* ── 10. Audio: faders, meters, mixer ────────────────────────────────────── */
+/* <gain-slider> and <audio-level-meter> paint themselves (Shadow DOM); these are placements. */
+.lg-studio gain-slider { flex: none; }
+.lg-studio .sr-audio-meter { display: inline-block; align-self: center; flex: none; width: auto; height: auto; margin: 0 0 0 auto; user-select: none; }
+.lg-studio .sr-layer-row .sr-audio-meter { width: 17px; height: 33px; cursor: pointer; }
+.lg-studio .sr-master-meter-slot .sr-audio-meter { margin: 0; }
+.lg-studio .sr-solo-meter .sr-audio-meter { height: 100%; margin: 0; }
+
+/* Audio row of an editor: gain (fader + dB entry) | source meter | channel buttons. */
+.lg-studio .sr-layer-audio { margin: 25px 0 10px; }
+.lg-studio .sr-layer-audio-title { color: #b8c7da; font-size: 11px; }
+.lg-studio .sr-layer-audio label { max-width: none; margin-top: 0; }
+.lg-studio .sr-audio-fields { display: grid; grid-template-columns: minmax(280px, 440px) minmax(120px, 1fr) auto; gap: 24px; align-items: center; margin-top: 16px; }
+.lg-studio .sr-gain-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 440px; max-width: 100%; }
+.lg-studio .sr-audio-fields > .sr-gain-field { width: 100%; }
+.lg-studio .sr-audio-fader { display: flex; align-items: start; gap: 20px; }
+.lg-studio .sr-fader-track { flex: 1; min-width: 0; position: relative; }
+.lg-studio .sr-fader-track gain-slider { display: block; position: relative; z-index: 2; width: 100%; height: 50px; margin: 0; }
+/* dB entry with its own stepper. */
+.lg-studio .sr-gain-entry { display: flex; flex-direction: row; align-items: center; gap: 7px; font-size: 12px; color: #c6d3e4; }
+.lg-studio .sr-db-input-wrap { position: relative; display: inline-flex; }
+.lg-studio .sr-gain-db {
+  width: 86px; min-height: 34px; padding: 6px 24px 6px 8px; text-align: right;
+  font: 400 12px var(--sr-font); font-variant-numeric: tabular-nums;
+  background: var(--sr-input); color: #e7effa; border: 1px solid #637181; border-radius: 4px;
+}
+.lg-studio .sr-gain-db::-webkit-inner-spin-button, .lg-studio .sr-gain-db::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.lg-studio .sr-gain-db { -moz-appearance: textfield; }
+.lg-studio .sr-gain-stepper { position: absolute; right: 3px; top: 2px; bottom: 2px; width: 17px; display: flex; flex-direction: column; }
+.lg-studio .sr-gain-step { display: grid; place-items: center; flex: 1; min-height: 0; padding: 0; border: 0; background: transparent; color: #eef4fc; font: 12px/1 var(--sr-font); cursor: pointer; }
+.lg-studio .sr-gain-step:hover { background: #ffffff18; border-radius: 2px; }
+/* Horizontal source meter under its caption. */
+.lg-studio .sr-editor-meter { position: relative; align-self: stretch; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; min-width: 0; min-height: 65px; padding: 14px 0 0; }
+.lg-studio .sr-meter-caption { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 10px; letter-spacing: .7px; color: var(--sr-text-muted); }
+.lg-studio .sr-drawer-meter-slot { display: flex; align-items: center; min-width: 0; width: 100%; }
+.lg-studio .sr-drawer-meter-slot .sr-audio-meter { margin: 0; --audio-led-gap: 2px; }
+.lg-studio .sr-layer-channel-buttons { position: relative; top: 5px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+
+/* Mixer: scrolling lanes on the left, output strip on a darker column on the right. */
+.lg-studio .sr-audio-content { position: relative; isolation: isolate; }
+.lg-studio .sr-audio-content::before { content: ""; position: absolute; z-index: -1; top: 1px; bottom: 0; right: 0; width: 214px; background: #141b23; pointer-events: none; }
+.lg-studio .sr-audio-mixer { display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
+.lg-studio .sr-audio-lanes { display: flex; overflow-x: auto; min-width: 0; padding-bottom: 12px; scrollbar-color: #637181 #1e252d; }
+.lg-studio .sr-audio-strip { flex: 0 0 190px; min-width: 0; padding: 0 18px; border-right: 1px solid #424c57; }
+.lg-studio .sr-audio-lanes .sr-audio-strip:last-child { border-right: 0; }
+.lg-studio .sr-audio-output { position: relative; z-index: 1; background: #141b23; padding: 15px 18px; margin: -15px 0 -12px; }
+.lg-studio .sr-audio-output .sr-audio-strip { padding: 0; border: 0; }
+.lg-studio .sr-audio-title { display: block; height: 36px; font-size: 12px; color: var(--sr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-studio .sr-audio-db { display: block; text-align: center; margin-bottom: 15px; color: #c6d3e4; font-variant-numeric: tabular-nums; }
+.lg-studio .sr-vertical-controls { height: 180px; display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 18px; }
+.lg-studio .sr-vertical-controls gain-slider { height: 180px; width: 60px; }
+.lg-studio .sr-vertical-meter { margin: 0; --audio-led-size: 6px; --audio-led-gap: 2px; }
+.lg-studio .sr-audio-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.lg-studio .sr-audio-buttons button { height: 34px; min-height: 34px; padding: 0 5px; font-size: 10px; justify-content: center; gap: 5px; }
+/* Read-only state above the fader (ACTIVE): .is-active lights it, .is-output keeps the space. */
+.lg-studio .sr-audio-active { display: flex; align-items: center; justify-content: center; gap: 8px; height: 26px; margin: 0 0 18px; color: #aebbc9; font-size: 10px; letter-spacing: .6px; user-select: none; }
+.lg-studio .sr-audio-active.is-active .sr-status-led { background: var(--sr-led-green); box-shadow: var(--sr-led-green-glow); }
+.lg-studio .sr-audio-active:not(.is-active) .sr-status-led { background: #303841; box-shadow: inset 0 1px 2px #0009; }
+.lg-studio .sr-audio-active.is-output { visibility: hidden; }
+/* A strip whose source is hidden goes dim. */
+.lg-studio .sr-audio-strip.is-hidden :is(.sr-audio-title, .sr-audio-db) { color: #535e6a; }
+.lg-studio .sr-audio-strip.is-hidden gain-slider { opacity: .35; }
+.lg-studio .sr-audio-strip.is-hidden .sr-audio-active { color: #626e7b; }
+
+/* ── 11. Status strip and diagnostics ────────────────────────────────────── */
+/* A separate raised strip: a 3 px shoulder and a short contact shadow. */
+.lg-studio :is(.sr-footer, .sr-chassis > footer) {
+  position: relative; isolation: isolate; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 43px; padding: 6px 24px; font-size: 11px; color: #b8c5d2;
+  background: linear-gradient(180deg, #333b43 0%, #2a323a 12%, #232b33 82%, #1a2129 100%);
+  border-top: 1px solid #68727c; border-radius: 0 0 12px 12px;
+  box-shadow: 0 -3px 5px #0009, inset 0 1px 0 #c4cfda24, inset 0 -2px 1px #080d13b3;
+}
+.lg-studio :is(.sr-footer, .sr-chassis > footer)::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 2px; pointer-events: none;
+  background: linear-gradient(#11171d, #4b555f); box-shadow: 0 -2px 3px #0007;
+}
+.lg-studio .sr-diagnostics {
+  --sr-diagnostic-gap: 24px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px var(--sr-diagnostic-gap);
+  padding: 12px 24px; background: #161e26; border-top: 1px solid #0b1118; border-radius: 0 0 12px 12px;
+  color: #afc1d8; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.lg-studio :is(.sr-diagnostic-metric, .sr-diagnostic-detail) { min-width: 0; white-space: nowrap; overflow-x: auto; line-height: 18px; }
+.lg-studio .sr-diagnostic-detail { grid-column: 1 / -1; color: #8d9daf; }
+.lg-studio .sr-diagnostic-group { min-width: 0; grid-column: span 2; }
+.lg-studio .sr-diagnostic-group:is(.is-narrow, .sr-diagnostic-rendering) { grid-column: span 1; }
+.lg-studio .sr-diagnostic-group h4 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #ffffff14; color: #d3deea; font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+.lg-studio .sr-diagnostic-group dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px var(--sr-diagnostic-gap); line-height: 18px; }
+.lg-studio .sr-diagnostic-group:is(.is-narrow, .sr-diagnostic-rendering) dl { grid-template-columns: minmax(0, 1fr); }
+.lg-studio .sr-diagnostic-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; min-width: 0; }
+.lg-studio .sr-diagnostic-group dt { min-width: 0; color: #8d9daf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-studio .sr-diagnostic-group dd { margin: 0; text-align: right; min-width: 0; white-space: nowrap; overflow-x: auto; }
+
+/* ── 12. Dialog, tooltip, help ───────────────────────────────────────────── */
+.lg-studio .sr-modal { position: absolute; inset: 0; min-height: 100%; z-index: 40; padding: 24px; display: flex; align-items: center; justify-content: center; background: #10151cc9; backdrop-filter: blur(3px); border-radius: 12px; }
+.lg-studio .sr-dialog { width: 320px; max-width: 100%; padding: 24px; text-align: center; background: #2d3743; color: #e9eff7; border: 1px solid #78889c; border-radius: 8px; box-shadow: 0 12px 30px #0007; }
+.lg-studio .sr-dialog > svg { width: 23px; height: 23px; color: #e5bc81; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lg-studio .sr-dialog h3 { font-size: 18px; font-weight: 500; margin: 14px 0 10px; }
+.lg-studio .sr-dialog p { color: #c0cede; font-size: 12px; margin: 0 0 22px; }
+.lg-studio .sr-dialog > div { display: flex; justify-content: center; gap: 12px; }
+/* Warning while on air. */
+.lg-studio .sr-live-warning .sr-dialog { border: 2px solid #e68175; width: 420px; }
+.lg-studio .sr-live-warning h3 { color: #ffb0a4; }
+.lg-studio .sr-live-warning p { font-size: 14px; line-height: 1.6; }
+
+/* Tooltip: a title and a description. The script appends it to <body> as .lg-studio.sr-tooltip. */
+.lg-studio.sr-tooltip, .lg-studio :is(.sr-tooltip, .sr-monitor-tooltip) {
+  position: fixed; z-index: 10000; pointer-events: none; max-width: min(280px, calc(100vw - 16px)); padding: 10px 12px;
+  background: #101820; color: var(--sr-text); border: 1px solid #718296; border-radius: 5px; box-shadow: 0 4px 12px #0006;
+  font: 400 11px/1.5 var(--sr-font); text-align: left;
+}
+.lg-studio.sr-tooltip strong, .lg-studio :is(.sr-tooltip, .sr-monitor-tooltip) strong { display: block; font-weight: 500; margin-bottom: 4px; }
+.lg-studio.sr-tooltip span, .lg-studio :is(.sr-tooltip, .sr-monitor-tooltip) span { display: block; }
+
+/* Help panel: a heading with an action, then numbered steps in two columns. */
+.lg-studio :is(.sr-help, .sr-driver-help) { color: #c7d2df; font-size: 12px; }
+.lg-studio :is(.sr-help-head, .sr-driver-head) { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.lg-studio :is(.sr-help-head, .sr-driver-head) strong { font-size: 15px; font-weight: 500; color: #e9d0aa; }
+.lg-studio :is(.sr-help-head, .sr-driver-head) p { font-size: 12px; margin: 6px 0 0; color: var(--sr-text-caption); }
+.lg-studio :is(.sr-help, .sr-driver-help) ol { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 30px; padding-left: 20px; margin: 22px 0 0; }
+.lg-studio :is(.sr-help, .sr-driver-help) li { padding-left: 3px; }
+.lg-studio :is(.sr-help, .sr-driver-help) li strong { display: block; font-weight: 500; color: #e0e8f2; margin-bottom: 5px; }
+.lg-studio :is(.sr-help, .sr-driver-help) li span { display: block; font-size: 12px; line-height: 1.6; }
+.lg-studio :is(.sr-help, .sr-driver-help) a { color: #e3c18c; }
+
+/* ── 13. Narrow racks ────────────────────────────────────────────────────── */
+/* The four front columns are identity · controls · rows · monitor. These layouts are fixed:
+   --sr-front-columns and --sr-fields-columns only shape the wide rack. */
+@container (max-width: 940px) {
+  .lg-studio .sr-front { grid-template-columns: 187.5px 134px minmax(155px, 1fr) minmax(260px, 1.6fr); row-gap: 15px; padding: 24px 18px; }
+  .lg-studio .sr-logo { font-size: 19px; }
+  .lg-studio .sr-monitor-row { gap: 9px; }
+}
+@container (max-width: 780px) {
+  .lg-studio .sr-front { grid-template-columns: 187.5px 134px minmax(0, 1fr); row-gap: 20px; }
+  .lg-studio .sr-identity { grid-column: 1; grid-row: 1 / span 2; }
+  .lg-studio .sr-layers { grid-column: 3; grid-row: 1; }
+  .lg-studio .sr-layer-list { min-height: 0; }
+  .lg-studio .sr-monitor { grid-column: 2 / span 2; grid-row: 2; }
+  .lg-studio .sr-fields { grid-template-columns: 1fr 1fr; }
+  .lg-studio .sr-layer-fields { grid-template-columns: 1fr 1fr; }
+  .lg-studio .sr-layer-fields > label:nth-child(2) { grid-column: 1 / span 2; grid-row: 2; }
+  .lg-studio .sr-audio-fields { grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr); }
+  .lg-studio .sr-layer-channel-buttons { grid-column: 1 / -1; }
+}
+@container (max-width: 600px) {
+  .lg-studio :is(.sr-help, .sr-driver-help) ol { grid-template-columns: 1fr; }
+  .lg-studio :is(.sr-help-head, .sr-driver-head) { flex-wrap: wrap; }
+}
+@container (max-width: 520px) {
+  .lg-studio .sr-front { grid-template-columns: 1fr 1fr; gap: 20px 16px; padding: 20px 16px; }
+  .lg-studio .sr-identity { grid-column: 1 / span 2; grid-row: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .lg-studio .sr-logo { font-size: 22px; }
+  .lg-studio .sr-identity > .sr-power { grid-column: 1; grid-row: 2; margin: 0; }
+  .lg-studio .sr-controls { grid-column: 1; grid-row: 2; }
+  .lg-studio .sr-layers { grid-column: 2; grid-row: 2; }
+  .lg-studio .sr-monitor { grid-column: 1 / span 2; grid-row: 3; }
+  .lg-studio .sr-matrix { gap: 12px 8px; }
+  .lg-studio .sr-layer-name { font-size: 11px; }
+  .lg-studio .sr-layer-toggle { padding-left: 7px; }
+  .lg-studio .sr-layer-number { display: none; }
+  .lg-studio .sr-link { flex-basis: 27px; }
+  .lg-studio .sr-fields { grid-template-columns: 1fr; }
+  .lg-studio .sr-layer-fields { gap: 12px; }
+  .lg-studio :is(.sr-drawer-body, .sr-settings, .sr-layer-editor) { padding: 18px 16px; }
+  /* 16 px keeps iOS from zooming into the field. */
+  .lg-studio :is(select, .sr-input, .sr-name-input, .sr-url-input, .sr-number) { font-size: 16px; }
+  .lg-studio :is(.sr-footer, .sr-chassis > footer) { padding: 6px 16px; }
+  .lg-studio .sr-feedback { max-width: 65%; }
+  .lg-studio .sr-audio-mixer { grid-template-columns: minmax(0, 1fr) 145px; }
+  .lg-studio .sr-audio-strip { flex-basis: 145px; padding: 0 10px; }
+  .lg-studio .sr-audio-output { padding: 15px 10px; }
+  .lg-studio .sr-audio-content::before { width: 161px; }
+}

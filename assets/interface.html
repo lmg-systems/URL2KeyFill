@@ -1,69 +1,574 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>URL2KeyFill</title><!-- BEGIN GENERATED BUTTON BASE -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>URL2KeyFill</title><!-- BEGIN GENERATED STUDIO MODULE CSS -->
 <style>
-/* Shared native button geometry and LED lenses. Application context owns placement. */
-#studio-refined button:disabled{opacity:.45}
-#studio-refined .sr-key>i{font-size:22px;line-height:1}
-#studio-refined .sr-refresh>i{font-size:14px}
-#studio-refined button{font:500 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.3px;cursor:default}
-#studio-refined .sr-key{width:var(--sr-key-size);height:var(--sr-key-size);border-radius:5px;border:1px solid #6c747f;box-shadow:var(--sr-relief);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:5px;white-space:nowrap}
-#studio-refined .sr-key:active{transform:translateY(1px)}
-#studio-refined .sr-key svg{width:18px;height:18px}
-#studio-refined .sr-power-icon{display:block;width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#88f5a7;filter:drop-shadow(0 0 2px #69e78eaa) drop-shadow(0 0 5px #69e78e66)}
-#studio-refined .sr-small-button{background:linear-gradient(#4e5c6c,#354353);color:#ecf2f9;border:1px solid #7c8ea4;border-radius:4px;min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 #ffffff15}
-#studio-refined .sr-key>span{text-align:center;line-height:1.35}
-#studio-refined .sr-refresh{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:0;min-height:22px}
-#studio-refined .sr-refresh svg{width:12px;height:12px}
-#studio-refined .sr-led-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:39px;padding:10px 16px;white-space:nowrap}
-/* All round status LEDs use the layer drawer's size, lens and glow. */
-#studio-refined{
- --sr-led-white:radial-gradient(circle at 35% 30%,#fff,#d9dee4 55%,#939da9);
- --sr-led-green:radial-gradient(circle at 35% 30%,#dcffe5,#69e78e 55%,#27994b);
- --sr-led-red:radial-gradient(circle at 35% 30%,#ffd6ce,#f2796c 55%,#b42c28);
- --sr-led-white-glow:0 0 4px #ffffff35,inset 0 0 1px #fff;
- --sr-led-green-glow:0 0 5px #69e78e9c;
- --sr-led-red-glow:0 0 5px #f2796c9c;
+/* ==========================================================================
+   LMG-Systems Design System — Studio module ("Studio Rack")
+   --------------------------------------------------------------------------
+   Dark hardware-style interface for studio / broadcast applications: graphite
+   chassis, matte keys with illuminated legends, LED lenses, recessed monitor,
+   recessed drawers, audio faders and level meters.
+
+   Extracted from URL2KeyFill (assets/interface.html + components/). It is a
+   STANDALONE module: it does not need lg-design-system.css and the other
+   builds do not need it, so projects that do not use it carry no weight.
+
+   Usage:  <div class="lg-studio sr-rack"> <div class="sr-chassis"> … </div> </div>
+     • .lg-studio  = scope: tokens, typography, form controls. Nothing outside
+                     it is affected.
+     • .sr-rack    = the rack itself (feet, container for the breakpoints).
+     • Class names keep the sr- prefix of the source application, so an
+       application that already uses them adopts this file without renaming.
+   Pairs with: lg-design-system-studio.js (faders, meters, <studio-button>,
+               drawers, toggles, tooltips). The CSS works without it.
+
+   Not included on purpose (they belong to each application):
+     • -webkit-app-region (window dragging in native shells);
+     • removal of focus outlines — this file shows a discreet amber ring.
+
+   LG-DS-STUDIO-BUILD: 2026-11-16.1
+   ========================================================================== */
+
+/* ── 1. Scope and tokens ─────────────────────────────────────────────────── */
+.lg-studio {
+  --lg-studio-build: "2026-11-16.1";
+
+  /* Geometry. --studio-key-size is the public knob; everything else follows. */
+  --sr-key-size: var(--studio-key-size, 62px);
+  --sr-screen-height: calc(4 * var(--sr-key-size) - 38px);
+  --sr-monitor-width: calc(var(--sr-screen-height) * 16 / 9 + 84px);
+  --sr-column-height: calc(4 * var(--sr-key-size) + 36px);
+
+  /* Graphite material: key face, edge and relief (shared by keys, buttons, rows). */
+  --studio-face: radial-gradient(ellipse at 35% 0%, #67707925, transparent 75%), linear-gradient(135deg, #434b53, #30373f 55%, #262c33);
+  --studio-edge: #101418;
+  --studio-relief: inset 0 1px 1px #c5d0da3b, inset 1px 0 1px #c5d0da16, inset -2px -3px 4px #05080c88, 0 1px 0 #080b0d, 1px 3px 3px #000a, -1px -1px 1px #090c10;
+  --sr-relief: var(--studio-relief);
+
+  /* LED lenses. */
+  --sr-led-white: radial-gradient(circle at 35% 30%, #fff, #d9dee4 55%, #939da9);
+  --sr-led-green: radial-gradient(circle at 35% 30%, #dcffe5, #69e78e 55%, #27994b);
+  --sr-led-red: radial-gradient(circle at 35% 30%, #ffd6ce, #f2796c 55%, #b42c28);
+  --sr-led-white-glow: 0 0 4px #ffffff35, inset 0 0 1px #fff;
+  --sr-led-green-glow: 0 0 5px #69e78e9c;
+  --sr-led-red-glow: 0 0 5px #f2796c9c;
+
+  /* Text and signal colours. */
+  --sr-text: #eef1f5;
+  --sr-text-key: #adb4bb;
+  --sr-text-button: #c5cdd5;
+  --sr-text-caption: #aebdd0;
+  --sr-text-muted: #9aabbd;
+  --sr-accent: #e4ad54;
+  --sr-amber: #ffd077;
+  --sr-red: #ff1427;
+  --sr-green: #88f5a7;
+  --sr-coral: #ff9b8e;
+  --sr-live: #ff2535;
+  --sr-paused: #edc06b;
+  --sr-focus: #edc06b;
+
+  /* Wells: selects, inputs, drawers. */
+  --sr-well: #171e26;
+  --sr-well-border: #546172;
+  --sr-input: #17212c;
+  --sr-input-border: #7c8ea5;
+
+  --sr-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  font-family: var(--sr-font);
+  color: var(--sr-text);
+  font-size: 12px;
+  line-height: 1.4;
 }
-#studio-refined :is(.sr-led,.sr-air-dot,.sr-visibility-light,.sr-status-led){display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--sr-led-white);box-shadow:var(--sr-led-white-glow)}
-#studio-refined :is(.sr-led:not(.sr-offline),.sr-layer-row:not(.is-off) .sr-visibility-light,.sr-led-button[aria-pressed=true] .sr-status-led){background:var(--sr-led-green);box-shadow:var(--sr-led-green-glow)}
-#studio-refined :is(.sr-air-dot:not(.not-live),:is(.sr-layer-mute,.sr-master-mute-button,.sr-layer-mono,.sr-audio-mute,.sr-audio-mono)[aria-pressed=true] .sr-status-led){background:var(--sr-led-red);box-shadow:var(--sr-led-red-glow)}
+.lg-studio, .lg-studio * { box-sizing: border-box; }
+.lg-studio [hidden] { display: none !important; }
+.lg-studio i { font-style: normal; }
+.lg-studio :is(button, input, select, summary, a):focus-visible { outline: 1px solid var(--sr-focus); outline-offset: 2px; }
+
+/* ── 2. Rack and chassis ─────────────────────────────────────────────────── */
+/* Width breakpoints follow the rack's own width, not the window. */
+.lg-studio.sr-rack, .lg-studio .sr-rack {
+  position: relative; isolation: isolate; transform-origin: 0 0;
+  container-type: inline-size; padding: 0 0 7px;
+}
+/* Feet. */
+.lg-studio.sr-rack::before, .lg-studio.sr-rack::after,
+.lg-studio .sr-rack::before, .lg-studio .sr-rack::after {
+  content: ""; position: absolute; bottom: 0; width: 72px; height: 10px; z-index: -1; pointer-events: none;
+  background: linear-gradient(#191b1d, #08090a);
+  clip-path: polygon(0 0, 100% 0, 90% 85%, 78% 100%, 22% 100%, 10% 85%);
+}
+.lg-studio.sr-rack::before, .lg-studio .sr-rack::before { left: 13%; }
+.lg-studio.sr-rack::after, .lg-studio .sr-rack::after { right: 13%; }
+
+/* Graphite facade. The gradient covers the front only; drawers hang below it.
+   The script keeps --studio-front-height equal to the real front height. */
+.lg-studio .sr-chassis {
+  position: relative; isolation: isolate; overflow: hidden;
+  background-color: #0b0d10;
+  background-image: linear-gradient(180deg, #232528 0%, #202225 5%, #1b1d20 17%, #141619 40%, #0e1013 70%, #090b0e 94%, #07090c 100%);
+  background-size: 100% var(--studio-front-height, calc(4 * var(--sr-key-size) + 87px));
+  background-repeat: no-repeat;
+  border: 1px solid; border-color: #474b50 #1b2025 #070a0d #30353b; border-radius: 13px;
+  box-shadow: inset 0 1px 1px #c0c8d026, inset 0 -10px 16px #03070c66;
+}
+.lg-studio .sr-front {
+  position: relative; isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--sr-front-columns, minmax(180px, 204px) 134px minmax(135px, 1fr) var(--sr-monitor-width));
+  gap: 22px; padding: 27px 24px 24px; align-items: stretch;
+  border-radius: 11px 11px 0 0;
+  background: radial-gradient(ellipse 160% 100% at 35% -10%, #c0c4c908, transparent 70%);
+}
+.lg-studio .sr-front > * { position: relative; z-index: 3; }
+/* Sheen. */
+.lg-studio .sr-front::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, #d9e0e509, transparent 24%, transparent 70%, #00000030);
+}
+/* Fine grain. */
+.lg-studio .sr-front::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888888' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-size: 100px 100px; opacity: .14; filter: contrast(1.1); mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(#000, #0009); mask-image: linear-gradient(#000, #0009);
+}
+
+/* ── 3. Identity column ──────────────────────────────────────────────────── */
+.lg-studio .sr-identity { display: flex; flex-direction: column; align-items: start; gap: 20px; min-width: 0; }
+.lg-studio .sr-logo { font-size: 21px; font-weight: 600; letter-spacing: -1px; white-space: nowrap; }
+.lg-studio .sr-logo > span { color: var(--sr-accent); }
+.lg-studio .sr-logo small { display: block; font-size: 11px; letter-spacing: 1px; font-weight: 400; margin-top: 4px; color: #aeb9c6; }
+.lg-studio .sr-caption { font-size: 11px; letter-spacing: .65px; line-height: 1.4; color: #b9c3cf; font-weight: 400; }
+.lg-studio .sr-caption > .sr-led { margin-right: 5px; vertical-align: middle; }
+.lg-studio .sr-device strong { display: block; font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: 0; margin-top: 6px; color: #e1e8f1; }
+.lg-studio .sr-identity > .sr-power { margin-top: auto; }
+
+/* ── 4. Keys and buttons ─────────────────────────────────────────────────── */
+.lg-studio button { font: 500 11px var(--sr-font); letter-spacing: .3px; cursor: default; }
+.lg-studio button:disabled { opacity: .45; }
+
+/* Square key. */
+.lg-studio .sr-key {
+  width: var(--sr-key-size); height: var(--sr-key-size);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  padding: 5px; white-space: nowrap;
+  background: var(--studio-face); border: 1px solid var(--studio-edge); border-radius: 9px; box-shadow: var(--studio-relief);
+  color: var(--sr-text-key); text-shadow: 0 1px 1px #0005;
+}
+.lg-studio .sr-key:active { transform: translateY(1px); }
+.lg-studio .sr-key > span { text-align: center; line-height: 1.35; }
+.lg-studio .sr-key > i { font-size: 22px; line-height: 1; }
+.lg-studio .sr-key svg { width: 18px; height: 18px; }
+/* Illuminated legends. An expanded key (it opened a drawer) lights amber by itself. */
+.lg-studio .sr-key.sr-amber, .lg-studio .sr-key[aria-expanded="true"] { color: var(--sr-amber); text-shadow: 0 0 2px #ffc15b70, 0 0 8px #ffad2230; }
+.lg-studio .sr-key.sr-red { color: var(--sr-red); text-shadow: 0 0 2px #ff0b2380, 0 0 8px #ff001d33; }
+.lg-studio .sr-key.sr-green { color: var(--sr-green); text-shadow: 0 0 4px #69e78e50; }
+/* A key that stays solid while disabled: only its legend goes out. A blank key fills a gap. */
+.lg-studio .sr-key:is(.sr-solid, .sr-dummy):disabled { opacity: 1; }
+.lg-studio .sr-key.sr-solid:disabled > span { opacity: .22; text-shadow: none; }
+/* Key matrix: two columns of keys. */
+.lg-studio .sr-matrix { display: grid; grid-template-columns: repeat(var(--sr-matrix-columns, 2), var(--sr-key-size)); gap: 12px 10px; }
+.lg-studio .sr-controls { align-self: start; }
+
+/* POWER symbol (inline SVG, see the README for the markup). */
+.lg-studio .sr-power-icon {
+  display: block; width: 22px; height: 22px; flex: 0 0 22px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+  color: var(--sr-green); filter: drop-shadow(0 0 2px #69e78eaa) drop-shadow(0 0 5px #69e78e66);
+}
+/* Armed (a second press confirms) or refused while on air: red symbol, blinking for 5 s. */
+.lg-studio .sr-power:is(.is-armed, .is-air-warning) .sr-power-icon { color: #ff6f61; filter: drop-shadow(0 0 2px #ff5a4caa) drop-shadow(0 0 5px #ff5a4c66); }
+.lg-studio .sr-power.is-air-warning .sr-power-icon { animation: sr-power-blink 1s step-end 5; }
+@keyframes sr-power-blink { 50% { opacity: .15; } }
+
+/* Rectangular button. */
+.lg-studio .sr-small-button {
+  min-height: 36px; padding: 8px 14px;
+  background: var(--studio-face); border: 1px solid var(--studio-edge); border-radius: 6px; box-shadow: var(--studio-relief);
+  color: var(--sr-text-button);
+}
+.lg-studio :is(.sr-key, .sr-small-button):active:not(:disabled) { box-shadow: inset 0 1px 3px #0008, 0 1px 1px #0009; }
+.lg-studio .sr-small-button:is(.sr-delete, .sr-quit) { color: var(--sr-coral); }
+.lg-studio .sr-small-button.sr-delete { text-shadow: 0 0 5px #ff66551f; }
+.lg-studio .sr-small-button.sr-delete.is-armed { background: linear-gradient(#b0463d, #80281f); border-color: #ec8576; color: #fff; text-shadow: none; }
+/* Button with a status LED. */
+.lg-studio .sr-led-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 39px; padding: 10px 16px; white-space: nowrap; }
+/* Text-only button (CLOSE ×, DIAGNOSTICS ⌄). */
+.lg-studio .sr-text-button { color: #adbdcf; background: transparent; border: 0; padding: 6px; font-size: 11px; min-height: 30px; }
+
+/* ── 5. LEDs ─────────────────────────────────────────────────────────────── */
+/* All round LEDs share size, lens and glow. White = idle. */
+.lg-studio :is(.sr-led, .sr-air-dot, .sr-visibility-light, .sr-status-led) {
+  display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%;
+  background: var(--sr-led-white); box-shadow: var(--sr-led-white-glow);
+}
+/* Green: device present, row active, LED button pressed. */
+.lg-studio .sr-led:not(.sr-offline),
+.lg-studio .sr-layer-row:not(.is-off) .sr-visibility-light,
+.lg-studio .sr-led-button[aria-pressed="true"] .sr-status-led,
+.lg-studio .sr-status-led.is-green { background: var(--sr-led-green); box-shadow: var(--sr-led-green-glow); }
+/* Red: on air, and pressed LED buttons that mean "cut" (MUTE, MONO): add .sr-led-red. */
+.lg-studio .sr-air-dot:not(.not-live),
+.lg-studio .sr-led-button.sr-led-red[aria-pressed="true"] .sr-status-led,
+.lg-studio .sr-status-led.is-red { background: var(--sr-led-red); box-shadow: var(--sr-led-red-glow); }
+/* Unlit lens. */
+.lg-studio .sr-status-led.is-off { background: #303841; box-shadow: inset 0 1px 2px #0009; }
+
+/* ── 6. Row list (layers, sources, scenes) ───────────────────────────────── */
+.lg-studio .sr-layer-list {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  width: calc(100% + 8px); height: var(--sr-column-height); min-height: var(--sr-column-height);
+  overflow-y: auto; overflow-x: hidden; padding: 0 2px 6px 0;
+  scrollbar-width: thin; scrollbar-color: #647180 transparent; overscroll-behavior: contain; touch-action: pan-y;
+}
+.lg-studio .sr-layer-list::-webkit-scrollbar { width: 6px; }
+.lg-studio .sr-layer-list::-webkit-scrollbar-thumb { background: #647180; border-radius: 3px; }
+.lg-studio .sr-layer-row {
+  position: relative; width: calc(100% - 10px); display: flex; align-items: center; gap: 5px;
+  min-height: 42px; height: 42px; flex: 0 0 auto;
+  background: var(--studio-face); border: 1px solid var(--studio-edge); border-radius: 6px; box-shadow: var(--studio-relief);
+  color: #e0e6ef; touch-action: none;
+}
+.lg-studio .sr-layer-row.is-off { color: #b7c2cf; }
+.lg-studio .sr-layer-row.is-dragging { opacity: .25; }
+.lg-studio .sr-layer-toggle {
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; align-self: stretch;
+  background: transparent; border: 0; color: inherit; padding: 9px 12px 9px 11px; text-align: left; letter-spacing: 0;
+}
+.lg-studio .sr-layer-number { color: #aab8c8; font-size: 11px; font-variant-numeric: tabular-nums; flex: none; }
+.lg-studio .sr-layer-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; user-select: none; }
+.lg-studio .sr-visibility-light { margin-left: auto; }
+.lg-studio .sr-audio-meter + .sr-visibility-light { margin-left: 3px; }
+.lg-studio .sr-link { flex: 0 0 29px; height: 38px; display: flex; align-items: center; justify-content: center; background: transparent; color: #bacbbf; border: 0; border-left: 1px solid #82908730; border-radius: 0 4px 4px 0; padding: 5px; }
+.lg-studio .sr-link svg { width: 14px; height: 14px; }
+.lg-studio .sr-link:hover { background: #ffffff0a; color: #fff0da; }
+/* Drag and drop: insertion line and the row that follows the pointer. */
+.lg-studio .sr-drop-line { position: absolute; left: -5px; right: -5px; height: 3px; background: #efbd73; pointer-events: none; z-index: 7; box-shadow: 0 0 10px #efbd7340; border-radius: 2px; }
+.lg-studio .sr-drag-ghost { position: absolute; z-index: 30; opacity: .95; pointer-events: none; box-shadow: 0 10px 25px #0008; transform: rotate(-1deg); }
+/* Rename in place. */
+.lg-studio .sr-rename { min-width: 0; max-width: 100%; width: 100%; font: 400 12px var(--sr-font); color: #fff0d5; background: #20272d; border: 1px solid #8a9bad; border-radius: 3px; padding: 6px; }
+
+/* ── 7. Monitor ──────────────────────────────────────────────────────────── */
+.lg-studio .sr-monitor { min-width: 0; align-self: start; }
+.lg-studio .sr-monitor-row {
+  height: var(--sr-column-height); display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sr-key-size); grid-template-rows: minmax(0, 1fr);
+  gap: 12px; align-items: start;
+}
+/* Asymmetric recess: left + right borders are 10 px in total. */
+.lg-studio .sr-lcd {
+  display: grid; grid-template-rows: 64px minmax(0, 1fr); height: 100%; min-width: 0; overflow: hidden;
+  background: #080c12;
+  border-style: solid; border-width: 5px 8px 5px 2px; border-radius: 8px;
+  border-color: #10151b #202830 #252f39 #39434e;
+  box-shadow: -1px 0 0 #89939e6b, 1px 0 0 #57616c55, 0 -1px 1px #151a20, 0 1px 1px #5d68734a, inset -2px 0 2px #000c, inset 0 2px 3px #000b;
+}
+/* Status banner: configuration strip + tally. */
+.lg-studio .sr-lcd-top { display: grid; grid-template-rows: 25px minmax(0, 1fr); min-width: 0; background: #080c12; color: #bfcbd9; box-shadow: inset 0 -1px 0 #46515e; }
+.lg-studio .sr-monitor-config {
+  display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: stretch;
+  background: #080c12; border-bottom: 1px solid #293440;
+  font-size: 11px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lg-studio .sr-monitor-config > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; text-align: center; }
+.lg-studio .sr-monitor-config > span + span { border-left: 1px solid #293440; }
+/* Tally: data-state = stopped (default) | live | paused. */
+.lg-studio .sr-monitor-air {
+  --sr-air-color: #bfcbd9; --sr-air-bg: transparent;
+  display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 6px;
+  color: var(--sr-air-color); font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: .5px; white-space: nowrap;
+}
+.lg-studio :is(.sr-monitor-air, .sr-solo-tally)[data-state="live"] { --sr-air-color: var(--sr-live); }
+.lg-studio :is(.sr-monitor-air, .sr-solo-tally)[data-state="paused"] { --sr-air-color: var(--sr-paused); }
+/* Refused action while on air: the tally blinks inverted for 5 s. */
+.lg-studio :is(.sr-monitor-air, .sr-solo-tally).is-air-warning { animation: sr-air-invert 1s step-end 5; }
+.lg-studio .sr-solo-tally.is-air-warning .sr-air-dot { visibility: hidden; }
+@keyframes sr-air-invert { 0% { background: #ff2535; color: #000; } 50% { background: var(--sr-air-bg); color: var(--sr-air-color); } }
+/* Picture: checkerboard = transparency. Put the image, video or canvas inside. */
+.lg-studio .sr-picture {
+  position: relative; min-height: 0; aspect-ratio: 16 / 9; isolation: isolate; overflow: hidden;
+  background-color: #262e38;
+  background-image: conic-gradient(#333d49 25%, transparent 0 50%, #333d49 0 75%, transparent 0);
+  background-size: 9px 9px;
+}
+.lg-studio .sr-picture > :is(img, video, canvas, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }
+.lg-studio .is-key .sr-picture { background: #07090c; }
+/* Column beside the monitor: view keys, then the master meter down to the bottom. */
+.lg-studio .sr-view-buttons { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.lg-studio .sr-view-buttons > .sr-key { flex: 0 0 var(--sr-key-size); }
+.lg-studio .sr-master-audio { flex: 1; min-height: 0; margin: 0; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lg-studio .sr-master-meter-slot { display: flex; flex: 1; min-height: 0; justify-content: center; width: 100%; contain: size; }
+
+/* Monitor-only view: the picture fills the window; controls appear on hover. */
+.lg-studio.sr-view-monitor, .lg-studio .sr-rack.sr-view-monitor { padding: 0; }
+.lg-studio.sr-view-monitor::before, .lg-studio.sr-view-monitor::after, .lg-studio.sr-view-monitor .sr-chassis,
+.lg-studio .sr-rack.sr-view-monitor::before, .lg-studio .sr-rack.sr-view-monitor::after, .lg-studio .sr-rack.sr-view-monitor .sr-chassis { display: none; }
+.lg-studio .sr-solo { position: fixed; inset: 0; font-size: 11px; }
+.lg-studio .sr-solo-picture { position: absolute; inset: 0; }
+.lg-studio .sr-solo-tally {
+  --sr-air-color: #bfcbd9; --sr-air-bg: #0b0f13cc;
+  position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 4px; background: var(--sr-air-bg); color: var(--sr-air-color);
+  font-weight: 600; letter-spacing: .5px; white-space: nowrap;
+}
+.lg-studio .sr-solo-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border-radius: 5px; background: #0b0f13d9; opacity: 0; transition: opacity .15s; }
+.lg-studio .sr-solo-format { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bfcbd9; }
+.lg-studio .sr-solo-bar button { min-height: 24px; padding: 3px 9px; border-radius: 4px; border: 1px solid #6c747f; background: linear-gradient(#4e5c6c, #354353); color: #ecf2f9; white-space: nowrap; }
+.lg-studio .sr-solo-bar button[aria-pressed="true"] { color: var(--sr-amber); text-shadow: 0 0 2px #ffc15b70, 0 0 8px #ffad2230; }
+.lg-studio .sr-solo-meter { position: absolute; top: 8px; right: 8px; bottom: 48px; display: flex; opacity: 0; transition: opacity .15s; }
+.lg-studio .sr-solo:is(:hover, :focus-within) :is(.sr-solo-bar, .sr-solo-meter) { opacity: 1; }
+
+/* ── 8. Drawers ──────────────────────────────────────────────────────────── */
+/* Recessed tray below the facade; .open slides it down. */
+.lg-studio .sr-drawer {
+  position: relative; isolation: isolate; border-radius: 0;
+  display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms cubic-bezier(.22, .7, .25, 1);
+  background: linear-gradient(180deg, #0a0e13 0, #121920 10px, #192129 32px, #1b232b 100%);
+  box-shadow: inset 5px 0 8px #03070b66, inset -5px 0 8px #03070b66;
+}
+.lg-studio .sr-drawer.open { grid-template-rows: 1fr; }
+/* Dark contact edge under the facade, fading into the tray. */
+.lg-studio .sr-drawer::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 14px; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, #020407cc, #03070b66 35%, transparent);
+  box-shadow: inset 0 1px 0 #000b;
+}
+.lg-studio .sr-drawer-inner { overflow: hidden; visibility: hidden; transition: visibility 300ms; }
+.lg-studio .sr-drawer.open .sr-drawer-inner { visibility: visible; }
+.lg-studio :is(.sr-drawer-body, .sr-settings, .sr-layer-editor) { padding: 18px 24px 22px; border-top: 1px solid #06090d; }
+.lg-studio .sr-drawer-heading { display: flex; justify-content: space-between; align-items: center; color: #bfcbda; letter-spacing: .7px; font-size: 11px; margin-bottom: 16px; }
+/* Small note inside the heading; .is-end pushes it (and what follows) to the right. */
+.lg-studio :is(.sr-drawer-note, .sr-listen-label, .sr-version) { font-size: 10px; letter-spacing: 0; margin: 0 12px; color: var(--sr-text-muted); }
+.lg-studio :is(.sr-drawer-note.is-end, .sr-version) { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .lg-studio .sr-drawer, .lg-studio .sr-drawer-inner { transition: none; } }
+
+/* ── 9. Fields ───────────────────────────────────────────────────────────── */
+.lg-studio label { display: flex; flex-direction: column; gap: 7px; font-size: 11px; letter-spacing: .8px; color: var(--sr-text-caption); min-width: 0; }
+.lg-studio .sr-fields { display: grid; grid-template-columns: var(--sr-fields-columns, repeat(auto-fit, minmax(150px, 1fr))); gap: 16px; align-items: start; }
+.lg-studio .sr-field-caption { display: flex; align-items: center; min-height: 22px; }
+/* A button in the field row sits at the height of the selects (22 px caption + 7 px gap). */
+.lg-studio .sr-fields > .sr-small-button { align-self: start; justify-self: start; margin-top: 29px; height: 39px; min-height: 39px; padding: 0 14px; letter-spacing: .8px; }
+
+.lg-studio select {
+  appearance: none; -webkit-appearance: none; display: block; width: 100%; min-width: 0;
+  background: var(--sr-well); color: #e3ebf5; border: 1px solid var(--sr-well-border); border-radius: 4px;
+  padding: 11px 36px 11px 12px; font: 400 12px var(--sr-font); box-shadow: inset 0 2px 4px #0003;
+}
+.lg-studio select:disabled { opacity: .65; }
+/* The wrapper draws the chevron; an <i> placeholder left inside it is ignored. */
+.lg-studio .sr-select-wrap { position: relative; display: block; min-width: 0; }
+.lg-studio .sr-select-wrap > i { display: none; }
+.lg-studio .sr-select-wrap::after {
+  content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 12px; height: 8px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c6d3e4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 8px no-repeat;
+}
+/* Text input (names, URLs): brighter edge than the wells. */
+.lg-studio :is(.sr-input, .sr-name-input, .sr-url-input) {
+  min-width: 0; width: 100%; padding: 10px; font: 400 13px var(--sr-font);
+  background: var(--sr-input); color: #e7effa; border: 1px solid var(--sr-input-border); border-radius: 3px;
+}
+/* Number input: same well as the selects. Native steppers follow the dark rack. */
+.lg-studio input[type="number"] { color-scheme: dark; }
+.lg-studio .sr-number {
+  width: 100%; min-width: 0; max-width: 150px; padding: 10px 12px; font: 400 13px var(--sr-font);
+  background: var(--sr-well); color: #e3ebf5; border: 1px solid var(--sr-well-border); border-radius: 4px;
+}
+/* Collapsed "Advanced" block and explanatory text. */
+.lg-studio details { margin-top: 16px; color: #b8c7da; font-size: 11px; }
+.lg-studio details label { max-width: 180px; margin-top: 12px; }
+.lg-studio :is(.sr-hint, .sr-timing-hint) { font-size: 12px; color: #afbdcf; line-height: 1.5; }
+/* Editor row: name | wide field | button, and a select + input pair. */
+.lg-studio .sr-layer-fields { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2.2fr) auto; align-items: end; gap: 16px; }
+.lg-studio .sr-url-combobox { display: grid; grid-template-columns: minmax(160px, .8fr) minmax(0, 1.2fr); gap: 12px; min-width: 0; align-items: stretch; }
+/* Action row at the bottom of a drawer; DELETE keeps to the left. */
+.lg-studio :is(.sr-actions, .sr-editor-actions) { display: flex; justify-content: end; gap: 10px; margin-top: 14px; }
+.lg-studio :is(.sr-actions, .sr-editor-actions) > .sr-delete { margin-right: auto; }
+
+/* ── 10. Audio: faders, meters, mixer ────────────────────────────────────── */
+/* <gain-slider> and <audio-level-meter> paint themselves (Shadow DOM); these are placements. */
+.lg-studio gain-slider { flex: none; }
+.lg-studio .sr-audio-meter { display: inline-block; align-self: center; flex: none; width: auto; height: auto; margin: 0 0 0 auto; user-select: none; }
+.lg-studio .sr-layer-row .sr-audio-meter { width: 17px; height: 33px; cursor: pointer; }
+.lg-studio .sr-master-meter-slot .sr-audio-meter { margin: 0; }
+.lg-studio .sr-solo-meter .sr-audio-meter { height: 100%; margin: 0; }
+
+/* Audio row of an editor: gain (fader + dB entry) | source meter | channel buttons. */
+.lg-studio .sr-layer-audio { margin: 25px 0 10px; }
+.lg-studio .sr-layer-audio-title { color: #b8c7da; font-size: 11px; }
+.lg-studio .sr-layer-audio label { max-width: none; margin-top: 0; }
+.lg-studio .sr-audio-fields { display: grid; grid-template-columns: minmax(280px, 440px) minmax(120px, 1fr) auto; gap: 24px; align-items: center; margin-top: 16px; }
+.lg-studio .sr-gain-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 440px; max-width: 100%; }
+.lg-studio .sr-audio-fields > .sr-gain-field { width: 100%; }
+.lg-studio .sr-audio-fader { display: flex; align-items: start; gap: 20px; }
+.lg-studio .sr-fader-track { flex: 1; min-width: 0; position: relative; }
+.lg-studio .sr-fader-track gain-slider { display: block; position: relative; z-index: 2; width: 100%; height: 50px; margin: 0; }
+/* dB entry with its own stepper. */
+.lg-studio .sr-gain-entry { display: flex; flex-direction: row; align-items: center; gap: 7px; font-size: 12px; color: #c6d3e4; }
+.lg-studio .sr-db-input-wrap { position: relative; display: inline-flex; }
+.lg-studio .sr-gain-db {
+  width: 86px; min-height: 34px; padding: 6px 24px 6px 8px; text-align: right;
+  font: 400 12px var(--sr-font); font-variant-numeric: tabular-nums;
+  background: var(--sr-input); color: #e7effa; border: 1px solid #637181; border-radius: 4px;
+}
+.lg-studio .sr-gain-db::-webkit-inner-spin-button, .lg-studio .sr-gain-db::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.lg-studio .sr-gain-db { -moz-appearance: textfield; }
+.lg-studio .sr-gain-stepper { position: absolute; right: 3px; top: 2px; bottom: 2px; width: 17px; display: flex; flex-direction: column; }
+.lg-studio .sr-gain-step { display: grid; place-items: center; flex: 1; min-height: 0; padding: 0; border: 0; background: transparent; color: #eef4fc; font: 12px/1 var(--sr-font); cursor: pointer; }
+.lg-studio .sr-gain-step:hover { background: #ffffff18; border-radius: 2px; }
+/* Horizontal source meter under its caption. */
+.lg-studio .sr-editor-meter { position: relative; align-self: stretch; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; min-width: 0; min-height: 65px; padding: 14px 0 0; }
+.lg-studio .sr-meter-caption { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 10px; letter-spacing: .7px; color: var(--sr-text-muted); }
+.lg-studio .sr-drawer-meter-slot { display: flex; align-items: center; min-width: 0; width: 100%; }
+.lg-studio .sr-drawer-meter-slot .sr-audio-meter { margin: 0; --audio-led-gap: 2px; }
+.lg-studio .sr-layer-channel-buttons { position: relative; top: 5px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+
+/* Mixer: scrolling lanes on the left, output strip on a darker column on the right. */
+.lg-studio .sr-audio-content { position: relative; isolation: isolate; }
+.lg-studio .sr-audio-content::before { content: ""; position: absolute; z-index: -1; top: 1px; bottom: 0; right: 0; width: 214px; background: #141b23; pointer-events: none; }
+.lg-studio .sr-audio-mixer { display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
+.lg-studio .sr-audio-lanes { display: flex; overflow-x: auto; min-width: 0; padding-bottom: 12px; scrollbar-color: #637181 #1e252d; }
+.lg-studio .sr-audio-strip { flex: 0 0 190px; min-width: 0; padding: 0 18px; border-right: 1px solid #424c57; }
+.lg-studio .sr-audio-lanes .sr-audio-strip:last-child { border-right: 0; }
+.lg-studio .sr-audio-output { position: relative; z-index: 1; background: #141b23; padding: 15px 18px; margin: -15px 0 -12px; }
+.lg-studio .sr-audio-output .sr-audio-strip { padding: 0; border: 0; }
+.lg-studio .sr-audio-title { display: block; height: 36px; font-size: 12px; color: var(--sr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-studio .sr-audio-db { display: block; text-align: center; margin-bottom: 15px; color: #c6d3e4; font-variant-numeric: tabular-nums; }
+.lg-studio .sr-vertical-controls { height: 180px; display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 18px; }
+.lg-studio .sr-vertical-controls gain-slider { height: 180px; width: 60px; }
+.lg-studio .sr-vertical-meter { margin: 0; --audio-led-size: 6px; --audio-led-gap: 2px; }
+.lg-studio .sr-audio-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.lg-studio .sr-audio-buttons button { height: 34px; min-height: 34px; padding: 0 5px; font-size: 10px; justify-content: center; gap: 5px; }
+/* Read-only state above the fader (ACTIVE): .is-active lights it, .is-output keeps the space. */
+.lg-studio .sr-audio-active { display: flex; align-items: center; justify-content: center; gap: 8px; height: 26px; margin: 0 0 18px; color: #aebbc9; font-size: 10px; letter-spacing: .6px; user-select: none; }
+.lg-studio .sr-audio-active.is-active .sr-status-led { background: var(--sr-led-green); box-shadow: var(--sr-led-green-glow); }
+.lg-studio .sr-audio-active:not(.is-active) .sr-status-led { background: #303841; box-shadow: inset 0 1px 2px #0009; }
+.lg-studio .sr-audio-active.is-output { visibility: hidden; }
+/* A strip whose source is hidden goes dim. */
+.lg-studio .sr-audio-strip.is-hidden :is(.sr-audio-title, .sr-audio-db) { color: #535e6a; }
+.lg-studio .sr-audio-strip.is-hidden gain-slider { opacity: .35; }
+.lg-studio .sr-audio-strip.is-hidden .sr-audio-active { color: #626e7b; }
+
+/* ── 11. Status strip and diagnostics ────────────────────────────────────── */
+/* A separate raised strip: a 3 px shoulder and a short contact shadow. */
+.lg-studio :is(.sr-footer, .sr-chassis > footer) {
+  position: relative; isolation: isolate; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 43px; padding: 6px 24px; font-size: 11px; color: #b8c5d2;
+  background: linear-gradient(180deg, #333b43 0%, #2a323a 12%, #232b33 82%, #1a2129 100%);
+  border-top: 1px solid #68727c; border-radius: 0 0 12px 12px;
+  box-shadow: 0 -3px 5px #0009, inset 0 1px 0 #c4cfda24, inset 0 -2px 1px #080d13b3;
+}
+.lg-studio :is(.sr-footer, .sr-chassis > footer)::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 2px; pointer-events: none;
+  background: linear-gradient(#11171d, #4b555f); box-shadow: 0 -2px 3px #0007;
+}
+.lg-studio .sr-diagnostics {
+  --sr-diagnostic-gap: 24px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px var(--sr-diagnostic-gap);
+  padding: 12px 24px; background: #161e26; border-top: 1px solid #0b1118; border-radius: 0 0 12px 12px;
+  color: #afc1d8; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.lg-studio :is(.sr-diagnostic-metric, .sr-diagnostic-detail) { min-width: 0; white-space: nowrap; overflow-x: auto; line-height: 18px; }
+.lg-studio .sr-diagnostic-detail { grid-column: 1 / -1; color: #8d9daf; }
+.lg-studio .sr-diagnostic-group { min-width: 0; grid-column: span 2; }
+.lg-studio .sr-diagnostic-group:is(.is-narrow, .sr-diagnostic-rendering) { grid-column: span 1; }
+.lg-studio .sr-diagnostic-group h4 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #ffffff14; color: #d3deea; font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+.lg-studio .sr-diagnostic-group dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px var(--sr-diagnostic-gap); line-height: 18px; }
+.lg-studio .sr-diagnostic-group:is(.is-narrow, .sr-diagnostic-rendering) dl { grid-template-columns: minmax(0, 1fr); }
+.lg-studio .sr-diagnostic-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; min-width: 0; }
+.lg-studio .sr-diagnostic-group dt { min-width: 0; color: #8d9daf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-studio .sr-diagnostic-group dd { margin: 0; text-align: right; min-width: 0; white-space: nowrap; overflow-x: auto; }
+
+/* ── 12. Dialog, tooltip, help ───────────────────────────────────────────── */
+.lg-studio .sr-modal { position: absolute; inset: 0; min-height: 100%; z-index: 40; padding: 24px; display: flex; align-items: center; justify-content: center; background: #10151cc9; backdrop-filter: blur(3px); border-radius: 12px; }
+.lg-studio .sr-dialog { width: 320px; max-width: 100%; padding: 24px; text-align: center; background: #2d3743; color: #e9eff7; border: 1px solid #78889c; border-radius: 8px; box-shadow: 0 12px 30px #0007; }
+.lg-studio .sr-dialog > svg { width: 23px; height: 23px; color: #e5bc81; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lg-studio .sr-dialog h3 { font-size: 18px; font-weight: 500; margin: 14px 0 10px; }
+.lg-studio .sr-dialog p { color: #c0cede; font-size: 12px; margin: 0 0 22px; }
+.lg-studio .sr-dialog > div { display: flex; justify-content: center; gap: 12px; }
+/* Warning while on air. */
+.lg-studio .sr-live-warning .sr-dialog { border: 2px solid #e68175; width: 420px; }
+.lg-studio .sr-live-warning h3 { color: #ffb0a4; }
+.lg-studio .sr-live-warning p { font-size: 14px; line-height: 1.6; }
+
+/* Tooltip: a title and a description. The script appends it to <body> as .lg-studio.sr-tooltip. */
+.lg-studio.sr-tooltip, .lg-studio :is(.sr-tooltip, .sr-monitor-tooltip) {
+  position: fixed; z-index: 10000; pointer-events: none; max-width: min(280px, calc(100vw - 16px)); padding: 10px 12px;
+  background: #101820; color: var(--sr-text); border: 1px solid #718296; border-radius: 5px; box-shadow: 0 4px 12px #0006;
+  font: 400 11px/1.5 var(--sr-font); text-align: left;
+}
+.lg-studio.sr-tooltip strong, .lg-studio :is(.sr-tooltip, .sr-monitor-tooltip) strong { display: block; font-weight: 500; margin-bottom: 4px; }
+.lg-studio.sr-tooltip span, .lg-studio :is(.sr-tooltip, .sr-monitor-tooltip) span { display: block; }
+
+/* Help panel: a heading with an action, then numbered steps in two columns. */
+.lg-studio :is(.sr-help, .sr-driver-help) { color: #c7d2df; font-size: 12px; }
+.lg-studio :is(.sr-help-head, .sr-driver-head) { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.lg-studio :is(.sr-help-head, .sr-driver-head) strong { font-size: 15px; font-weight: 500; color: #e9d0aa; }
+.lg-studio :is(.sr-help-head, .sr-driver-head) p { font-size: 12px; margin: 6px 0 0; color: var(--sr-text-caption); }
+.lg-studio :is(.sr-help, .sr-driver-help) ol { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 30px; padding-left: 20px; margin: 22px 0 0; }
+.lg-studio :is(.sr-help, .sr-driver-help) li { padding-left: 3px; }
+.lg-studio :is(.sr-help, .sr-driver-help) li strong { display: block; font-weight: 500; color: #e0e8f2; margin-bottom: 5px; }
+.lg-studio :is(.sr-help, .sr-driver-help) li span { display: block; font-size: 12px; line-height: 1.6; }
+.lg-studio :is(.sr-help, .sr-driver-help) a { color: #e3c18c; }
+
+/* ── 13. Narrow racks ────────────────────────────────────────────────────── */
+/* The four front columns are identity · controls · rows · monitor. These layouts are fixed:
+   --sr-front-columns and --sr-fields-columns only shape the wide rack. */
+@container (max-width: 940px) {
+  .lg-studio .sr-front { grid-template-columns: 187.5px 134px minmax(155px, 1fr) minmax(260px, 1.6fr); row-gap: 15px; padding: 24px 18px; }
+  .lg-studio .sr-logo { font-size: 19px; }
+  .lg-studio .sr-monitor-row { gap: 9px; }
+}
+@container (max-width: 780px) {
+  .lg-studio .sr-front { grid-template-columns: 187.5px 134px minmax(0, 1fr); row-gap: 20px; }
+  .lg-studio .sr-identity { grid-column: 1; grid-row: 1 / span 2; }
+  .lg-studio .sr-layers { grid-column: 3; grid-row: 1; }
+  .lg-studio .sr-layer-list { min-height: 0; }
+  .lg-studio .sr-monitor { grid-column: 2 / span 2; grid-row: 2; }
+  .lg-studio .sr-fields { grid-template-columns: 1fr 1fr; }
+  .lg-studio .sr-layer-fields { grid-template-columns: 1fr 1fr; }
+  .lg-studio .sr-layer-fields > label:nth-child(2) { grid-column: 1 / span 2; grid-row: 2; }
+  .lg-studio .sr-audio-fields { grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr); }
+  .lg-studio .sr-layer-channel-buttons { grid-column: 1 / -1; }
+}
+@container (max-width: 600px) {
+  .lg-studio :is(.sr-help, .sr-driver-help) ol { grid-template-columns: 1fr; }
+  .lg-studio :is(.sr-help-head, .sr-driver-head) { flex-wrap: wrap; }
+}
+@container (max-width: 520px) {
+  .lg-studio .sr-front { grid-template-columns: 1fr 1fr; gap: 20px 16px; padding: 20px 16px; }
+  .lg-studio .sr-identity { grid-column: 1 / span 2; grid-row: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .lg-studio .sr-logo { font-size: 22px; }
+  .lg-studio .sr-identity > .sr-power { grid-column: 1; grid-row: 2; margin: 0; }
+  .lg-studio .sr-controls { grid-column: 1; grid-row: 2; }
+  .lg-studio .sr-layers { grid-column: 2; grid-row: 2; }
+  .lg-studio .sr-monitor { grid-column: 1 / span 2; grid-row: 3; }
+  .lg-studio .sr-matrix { gap: 12px 8px; }
+  .lg-studio .sr-layer-name { font-size: 11px; }
+  .lg-studio .sr-layer-toggle { padding-left: 7px; }
+  .lg-studio .sr-layer-number { display: none; }
+  .lg-studio .sr-link { flex-basis: 27px; }
+  .lg-studio .sr-fields { grid-template-columns: 1fr; }
+  .lg-studio .sr-layer-fields { gap: 12px; }
+  .lg-studio :is(.sr-drawer-body, .sr-settings, .sr-layer-editor) { padding: 18px 16px; }
+  /* 16 px keeps iOS from zooming into the field. */
+  .lg-studio :is(select, .sr-input, .sr-name-input, .sr-url-input, .sr-number) { font-size: 16px; }
+  .lg-studio :is(.sr-footer, .sr-chassis > footer) { padding: 6px 16px; }
+  .lg-studio .sr-feedback { max-width: 65%; }
+  .lg-studio .sr-audio-mixer { grid-template-columns: minmax(0, 1fr) 145px; }
+  .lg-studio .sr-audio-strip { flex-basis: 145px; padding: 0 10px; }
+  .lg-studio .sr-audio-output { padding: 15px 10px; }
+  .lg-studio .sr-audio-content::before { width: 161px; }
+}
 </style>
-<!-- END GENERATED BUTTON BASE -->
-<style>html,body{margin:0;background:transparent;color:#eef1f5;overflow:hidden;overscroll-behavior:none}#studio-refined{padding:0 0 7px!important}#studio-refined .sr-chassis{border-radius:12px;box-shadow:none}#studio-refined .sr-layer-audio{margin:25px 0 10px;-webkit-app-region:no-drag}#studio-refined .sr-layer-audio-title{color:#b8c7da;font-size:11px}#studio-refined .sr-audio-fields{display:flex;align-items:center;gap:24px;margin-top:16px}#studio-refined .sr-dummy:disabled{opacity:1}#studio-refined .sr-device-form select:disabled{opacity:.65}#studio-refined i{font-style:normal}#studio-refined .sr-select-wrap>i{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:12px;height:8px;font-size:0;line-height:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c6d3e4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 8px no-repeat}
-#studio-refined .sr-master-audio{margin-top:auto;margin-bottom:0}#studio-refined .sr-master-meter-caption{display:none}
-#studio-refined .sr-audio-mixer{display:grid;grid-template-columns:minmax(0,1fr) 190px}#studio-refined .sr-audio-lanes{display:flex;overflow-x:auto;min-width:0;padding-bottom:12px;scrollbar-color:#637181 #1e252d}#studio-refined .sr-audio-strip{flex:0 0 190px;min-width:0;padding:0 18px;border-right:1px solid #424c57}#studio-refined .sr-audio-output{background:#141b23;padding:15px 18px;margin:-15px 0 -12px;border-left:1px solid #424c57}#studio-refined .sr-audio-output .sr-audio-strip{padding:0;border:0}#studio-refined .sr-audio-title{display:block;height:36px;font-size:12px;color:#eef1f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#studio-refined .sr-audio-db{text-align:center;display:block;margin-bottom:15px;color:#c6d3e4;font-variant-numeric:tabular-nums}#studio-refined .sr-vertical-controls{height:180px;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:18px}#studio-refined .sr-vertical-meter{height:180px!important;width:30px!important;gap:5px!important;margin:0!important;flex-basis:30px!important}#studio-refined .sr-audio-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}#studio-refined .sr-audio-buttons button{height:34px;min-height:34px;padding:0 5px;font-size:10px;justify-content:center;gap:5px}#studio-refined .sr-listen-label{font-size:10px;letter-spacing:0;margin:0 12px;color:#9aabbd}#studio-refined .sr-version{font-size:10px;letter-spacing:0;margin:0 12px 0 auto;color:#9aabbd}
-/* Monitor Only: the native preview sits under this transparent layer; controls appear on hover. */
-#studio-refined.sr-view-monitor{padding:0}
-#studio-refined.sr-view-monitor::before,#studio-refined.sr-view-monitor::after,#studio-refined.sr-view-monitor .sr-chassis{display:none}
-#studio-refined .sr-solo{position:fixed;inset:0;font-size:11px}
-#studio-refined .sr-solo[hidden]{display:none}
-#studio-refined .sr-solo-picture{position:absolute;inset:0}
-#studio-refined .sr-solo-tally{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;background:#0b0f13cc;color:#bfcbd9;font-weight:600;letter-spacing:.5px;white-space:nowrap}
-#studio-refined .sr-solo-tally[data-state=live]{color:#ff2535}
-#studio-refined .sr-solo-tally[data-state=paused]{color:#edc06b}
-#studio-refined .sr-solo-bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:5px;background:#0b0f13d9;opacity:0;transition:opacity .15s}
-#studio-refined .sr-solo-format{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bfcbd9}
-#studio-refined .sr-solo-bar button{min-height:24px;padding:3px 9px;border-radius:4px;border:1px solid #6c747f;background:linear-gradient(#4e5c6c,#354353);color:#ecf2f9;white-space:nowrap}
-#studio-refined .sr-solo-bar button[aria-pressed=true]{color:#ffd077;text-shadow:0 0 2px #ffc15b70,0 0 8px #ffad2230}
-#studio-refined .sr-solo-meter{position:absolute;top:8px;right:8px;bottom:48px;display:flex;opacity:0;transition:opacity .15s}
-#studio-refined .sr-solo-meter .sr-audio-meter{height:100%;margin:0;align-items:stretch}
-#studio-refined .sr-solo:hover :is(.sr-solo-bar,.sr-solo-meter),#studio-refined .sr-solo:focus-within :is(.sr-solo-bar,.sr-solo-meter){opacity:1}@container (max-width:520px){#studio-refined .sr-audio-mixer{grid-template-columns:minmax(0,1fr) 145px}#studio-refined .sr-audio-strip{flex-basis:145px;padding:0 10px}#studio-refined .sr-audio-output{padding:15px 10px}}
-
-/* Shared audio states and meter zones, including inactive LEDs. */
-
-
-
-
-#studio-refined .sr-master-audio{flex:1;min-height:0;margin-top:0;align-self:stretch}
-#studio-refined .sr-master-meter-slot{display:flex;flex:1;min-height:0;justify-content:center;width:100%}
-#studio-refined .sr-master-meter-slot .sr-audio-meter{height:100%;align-items:stretch}
-
-
-
-#studio-refined .sr-monitor-tooltip{position:fixed;z-index:10000;pointer-events:none;max-width:min(280px,calc(100vw - 16px));padding:10px 12px;background:#101820;color:#eef1f5;border:1px solid #718296;border-radius:5px;box-shadow:0 4px 12px #0006;font:400 11px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left}
-#studio-refined .sr-monitor-tooltip[hidden]{display:none}
-#studio-refined .sr-monitor-tooltip strong{display:block;font-weight:500;margin-bottom:4px}
-#studio-refined .sr-monitor-tooltip span{display:block}
-</style></head><body><div id="studio-refined">
+<!-- END GENERATED STUDIO MODULE CSS -->
+<style>html,body{margin:0;background:transparent;color:#eef1f5;overflow:hidden;overscroll-behavior:none}
+/* The look and the controls come from the Studio module of the LMG-Systems Design System
+   (generated block above, from vendor/lg-design-system). This file keeps only what belongs
+   to this application: window dragging, focus, and the placement of its own panels. */
+#studio-refined .sr-layer-audio{-webkit-app-region:no-drag}
+#studio-refined .sr-master-meter-caption{display:none}
+</style></head><body><div id="studio-refined" class="lg-studio sr-rack">
  <div class="sr-chassis" aria-label="URL2KeyFill Studio Rack design">
   <div class="sr-front">
    <aside class="sr-identity">
@@ -72,10 +577,10 @@
     <button class="sr-key sr-dark sr-power" data-action="power" aria-label="Quit URL2KeyFill"><svg class="sr-power-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.35 5.65a9 9 0 1 0 11.3 0"/></svg><span>POWER</span></button>
    </aside>
    <section class="sr-controls" aria-label="Operation controls"><div class="sr-matrix">
-    <button class="sr-key sr-green" data-action="play" aria-pressed="true"><span>PLAY</span></button>
-    <button class="sr-key sr-dark" data-action="pause" aria-pressed="false"><span>PAUSE</span></button>
+    <button class="sr-key sr-green sr-solid" data-action="play" aria-pressed="true"><span>PLAY</span></button>
+    <button class="sr-key sr-dark sr-solid" data-action="pause" aria-pressed="false"><span>PAUSE</span></button>
     <button class="sr-key sr-dark" data-action="edit" aria-pressed="false"><span>EDIT<br>LAYERS</span></button>
-    <button class="sr-key sr-dark" data-action="add" disabled><span>ADD<br>LAYER</span></button>
+    <button class="sr-key sr-dark sr-solid" data-action="add" disabled><span>ADD<br>LAYER</span></button>
     <button class="sr-key sr-dark" data-action="reload"><span>RELOAD<br>LAYERS</span></button>
     <button class="sr-key sr-dark sr-dummy" type="button" disabled tabindex="-1" aria-hidden="true"></button>
     <button class="sr-key sr-dark" data-action="setup" aria-expanded="false">SETUP</button>
@@ -90,7 +595,7 @@
   <div class="sr-drawer sr-layer-drawer" aria-hidden="true" inert><div class="sr-drawer-inner"><form class="sr-layer-editor">
    <div class="sr-drawer-heading"><span class="sr-editor-title">EDIT LAYER</span><button type="button" class="sr-text-button" data-action="close-layer">CLOSE ×</button></div>
    <div class="sr-layer-fields"><label>NAME<input class="sr-name-input" type="text" required maxlength="40" aria-label="Layer name"></label><label>URL<span class="sr-url-combobox"><span class="sr-select-wrap"><select class="sr-url-examples" aria-label="Layer URL or bundled HTML graphic"><option value="">Custom URL…</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></span><input class="sr-url-input" type="text" inputmode="url" spellcheck="false" autocapitalize="off" required placeholder="https://" aria-label="Custom layer URL"></span></label><button type="button" class="sr-small-button sr-led-button sr-visible-input" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>ACTIVE</button></div>
-   <section class="sr-layer-audio" aria-label="Layer audio"><div class="sr-layer-audio-title">Audio</div><div class="sr-audio-fields"><div class="sr-gain-field"><label for="sr-layer-gain">GAIN</label><div class="sr-audio-fader"><div class="sr-fader-track"><gain-slider id="sr-layer-gain" class="sr-layer-gain" value="1" label="Layer audio gain"></gain-slider></div><div class="sr-gain-entry"><span class="sr-db-input-wrap"><input type="number" class="sr-gain-db" min="-60" max="6.0206" step="0.1" value="0" placeholder="−∞" aria-label="Layer gain in decibels"><span class="sr-gain-stepper"><button type="button" class="sr-gain-step" data-db-step="0.1" aria-label="Increase gain by 0.1 dB">▴</button><button type="button" class="sr-gain-step" data-db-step="-0.1" aria-label="Decrease gain by 0.1 dB">▾</button></span></span><span>dB</span></div></div></div><div class="sr-editor-meter"><span class="sr-meter-caption">SOURCE L / R</span><span class="sr-drawer-meter-slot"></span></div><div class="sr-layer-channel-buttons"><button type="button" class="sr-small-button sr-led-button sr-layer-left" aria-pressed="true" aria-label="Enable left audio channel"><i class="sr-status-led" aria-hidden="true"></i>L</button><button type="button" class="sr-small-button sr-led-button sr-layer-right" aria-pressed="true" aria-label="Enable right audio channel"><i class="sr-status-led" aria-hidden="true"></i>R</button><button type="button" class="sr-small-button sr-led-button sr-layer-mono" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>MONO</button><button type="button" class="sr-small-button sr-led-button sr-layer-mute" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>MUTE</button></div></div></section><div class="sr-editor-actions"><button type="button" class="sr-small-button sr-delete" data-action="delete-layer">DELETE</button><button type="button" class="sr-small-button" data-action="reload-one">RELOAD</button></div>
+   <section class="sr-layer-audio" aria-label="Layer audio"><div class="sr-layer-audio-title">Audio</div><div class="sr-audio-fields"><div class="sr-gain-field"><label for="sr-layer-gain">GAIN</label><div class="sr-audio-fader"><div class="sr-fader-track"><gain-slider id="sr-layer-gain" class="sr-layer-gain" value="1" label="Layer audio gain"></gain-slider></div><div class="sr-gain-entry"><span class="sr-db-input-wrap"><input type="number" class="sr-gain-db" min="-60" max="6.0206" step="0.1" value="0" placeholder="−∞" aria-label="Layer gain in decibels"><span class="sr-gain-stepper"><button type="button" class="sr-gain-step" data-db-step="0.1" aria-label="Increase gain by 0.1 dB">▴</button><button type="button" class="sr-gain-step" data-db-step="-0.1" aria-label="Decrease gain by 0.1 dB">▾</button></span></span><span>dB</span></div></div></div><div class="sr-editor-meter"><span class="sr-meter-caption">SOURCE L / R</span><span class="sr-drawer-meter-slot"></span></div><div class="sr-layer-channel-buttons"><button type="button" class="sr-small-button sr-led-button sr-layer-left" aria-pressed="true" aria-label="Enable left audio channel"><i class="sr-status-led" aria-hidden="true"></i>L</button><button type="button" class="sr-small-button sr-led-button sr-layer-right" aria-pressed="true" aria-label="Enable right audio channel"><i class="sr-status-led" aria-hidden="true"></i>R</button><button type="button" class="sr-small-button sr-led-button sr-led-red sr-layer-mono" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>MONO</button><button type="button" class="sr-small-button sr-led-button sr-led-red sr-layer-mute" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>MUTE</button></div></div></section><div class="sr-editor-actions"><button type="button" class="sr-small-button sr-delete" data-action="delete-layer">DELETE</button><button type="button" class="sr-small-button" data-action="reload-one">RELOAD</button></div>
   </form></div></div>
   <div class="sr-drawer sr-audio-drawer" aria-hidden="true" inert><div class="sr-drawer-inner"><div class="sr-audio-content sr-settings"><div class="sr-drawer-heading"><span>AUDIO</span><span class="sr-listen-label">LOCAL MONITOR OFF</span><button type="button" class="sr-text-button" data-action="close-audio">CLOSE ×</button></div><div class="sr-audio-mixer"><div class="sr-audio-lanes" aria-label="Layer audio"></div><div class="sr-audio-output"></div></div></div></div></div>
   <div class="sr-drawer sr-setup-drawer" aria-hidden="true" inert><div class="sr-drawer-inner"><div class="sr-settings">
@@ -102,7 +607,7 @@
     <div class="sr-browser-column"><label><span class="sr-field-caption">BROWSER SIZE</span><div class="sr-select-wrap"><select aria-label="Browser size" class="sr-browser-size"><option value="match">Match SDI output</option><option value="1920x1080">1920 × 1080</option><option value="3840x2160">3840 × 2160</option><option value="custom">Custom…</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div></label><div class="sr-custom-size" hidden><label>WIDTH<input type="number" class="sr-custom-width" min="1" max="7680" value="1920" aria-label="Browser width"></label><span>×</span><label>HEIGHT<input type="number" class="sr-custom-height" min="1" max="4320" value="1080" aria-label="Browser height"></label><span>px</span></div></div>
    </div>
 
-   <details><summary>Advanced</summary><label>PIXEL FORMAT<div class="sr-select-wrap"><select aria-label="Pixel format" class="sr-pixel"><option>BGRA</option><option>ARGB</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div></label><div class="sr-timing-settings"><label>TIMING PROFILE<div class="sr-select-wrap"><select class="sr-timing-profile" aria-label="Timing profile"><option value="reliable">Reliable</option><option value="low">Low latency · experimental</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div></label><label>MANUAL A/V ADJUSTMENT (ms)<input type="number" class="sr-sync-offset" aria-label="Manual A/V adjustment in milliseconds" min="-200" max="200" step="1" value="0"></label></div><p class="sr-timing-hint">Positive: delay audio · Negative: delay video. Calibrate against the receiving monitor; adjustment adds delay. You can adjust during PLAY.</p><p class="sr-timing-hint sr-sync-calibration"></p><button type="button" class="sr-small-button sr-led-button sr-master-mute" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>MUTE SDI AUDIO</button></details>
+   <details><summary>Advanced</summary><label>PIXEL FORMAT<div class="sr-select-wrap"><select aria-label="Pixel format" class="sr-pixel"><option>BGRA</option><option>ARGB</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div></label><div class="sr-timing-settings"><label>TIMING PROFILE<div class="sr-select-wrap"><select class="sr-timing-profile" aria-label="Timing profile"><option value="reliable">Reliable</option><option value="low">Low latency · experimental</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div></label><label>MANUAL A/V ADJUSTMENT (ms)<input type="number" class="sr-sync-offset" aria-label="Manual A/V adjustment in milliseconds" min="-200" max="200" step="1" value="0"></label></div><p class="sr-timing-hint">Positive: delay audio · Negative: delay video. Calibrate against the receiving monitor; adjustment adds delay. You can adjust during PLAY.</p><p class="sr-timing-hint sr-sync-calibration"></p><button type="button" class="sr-small-button sr-led-button sr-led-red sr-master-mute" aria-pressed="false"><i class="sr-status-led" aria-hidden="true"></i>MUTE SDI AUDIO</button></details>
    </div>
    <div class="sr-driver-help" hidden>
     <div class="sr-driver-head"><div><strong>No compatible video device detected</strong><p>You can still configure and preview your web graphics.</p></div><button type="button" class="sr-small-button" data-action="refresh-help">CHECK AGAIN</button></div>
@@ -122,75 +627,17 @@
 </div>
 <style>
 #studio-refined :focus,#studio-refined :focus-visible{outline:none!important}
-
-#studio-refined{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef1f5;font-size:12px;line-height:1.4;padding:5px 0 18px}
-/* Width breakpoints follow the rack's own (unscaled) width, not the window, so the
-   reduced sizes keep the full layout. */
-#studio-refined{position:relative;isolation:isolate;transform-origin:0 0;container-type:inline-size}
-#studio-refined::before,#studio-refined::after{content:"";position:absolute;bottom:0;width:72px;height:10px;z-index:-1;pointer-events:none;background:linear-gradient(#191b1d,#08090a);clip-path:polygon(0 0,100% 0,90% 85%,78% 100%,22% 100%,10% 85%)}
-#studio-refined::before{left:13%}
-#studio-refined::after{right:13%}
-#studio-refined *{box-sizing:border-box}
-#studio-refined .sr-chassis{--sr-key-size:62px;--sr-screen-height:calc(4 * var(--sr-key-size) - 38px);--sr-monitor-width:calc(var(--sr-screen-height) * 16 / 9 + 84px);--sr-relief:inset 0 1px 0 #ffffff38,0 3px 0 #111417,0 5px 8px #0004;position:relative;isolation:isolate;background:linear-gradient(115deg,#34373b,#25282c 55%,#303438);border:1px solid #565d65;border-radius:13px;box-shadow:none;overflow:hidden;-webkit-app-region:drag}
-#studio-refined .sr-front{display:grid;grid-template-columns:minmax(180px,204px) 134px minmax(135px,1fr) var(--sr-monitor-width);gap:22px;padding:27px 24px 24px;align-items:stretch}
+#studio-refined .sr-chassis{-webkit-app-region:drag}
 #studio-refined button,#studio-refined input,#studio-refined select,#studio-refined details,#studio-refined .sr-layer-row,#studio-refined .sr-url-editor,#studio-refined .sr-modal{-webkit-app-region:no-drag}
-
 #studio-refined button:focus-visible,#studio-refined input:focus-visible,#studio-refined select:focus-visible{outline:none}
-/* Native number steppers (A/V adjustment, custom width/height) follow the dark rack. */
-#studio-refined input[type=number]{color-scheme:dark}
-
-
-
-
-
-
-
-
-#studio-refined .sr-identity{display:flex;flex-direction:column;align-items:start;gap:20px;min-width:0}
-#studio-refined .sr-logo{font-size:21px;font-weight:600;letter-spacing:-1px;white-space:nowrap}
-#studio-refined .sr-logo>span{color:#e4ad54}
-#studio-refined .sr-logo small{display:block;font-size:11px;letter-spacing:1px;font-weight:400;margin-top:4px;color:#aeb9c6}
-#studio-refined .sr-caption{font-size:11px;letter-spacing:.65px;color:#b9c3cf;font-weight:400}
-#studio-refined .sr-led{margin-right:5px;vertical-align:middle}
-#studio-refined .sr-device .sr-caption{font-size:11px;letter-spacing:.65px;line-height:1.4}
-#studio-refined .sr-device strong{display:block;font-size:13px;font-weight:500;margin-top:6px;color:#e1e8f1}
+/* Setup: the five fields of the device row. */
+#studio-refined .sr-fields{--sr-fields-columns:1.4fr auto 1fr 1fr 1.4fr}
 #studio-refined .sr-output strong{font-size:13px;display:block;font-weight:500;margin-top:5px;font-variant-numeric:tabular-nums}
 #studio-refined .sr-output-kind{display:block;color:#b6c2d2;font-size:11px;margin-top:3px}
 #studio-refined .sr-air-state{font-size:11px;letter-spacing:1px;color:#f3aaa1;margin-top:10px}
-#studio-refined .sr-power{margin-top:auto}
-
 #studio-refined .sr-heading{display:flex;align-items:center;justify-content:space-between;min-height:18px;margin:0 0 12px}
-#studio-refined .sr-matrix{display:grid;grid-template-columns:repeat(2,var(--sr-key-size));gap:12px 10px}
-#studio-refined .sr-controls{align-self:start}
 #studio-refined .sr-layer-count{color:#939faf;font-variant-numeric:tabular-nums}
-#studio-refined .sr-layer-list{position:relative;display:flex;flex-direction:column;gap:10px;height:284px;min-height:284px;overflow-y:auto;overflow-x:hidden;padding:0 4px 6px 0;scrollbar-width:thin;scrollbar-color:#647180 transparent;overscroll-behavior:contain;touch-action:pan-y}
-#studio-refined .sr-layer-row{position:relative;width:calc(100% - 10px);display:flex;align-items:center;gap:5px;min-height:42px;height:42px;flex:0 0 auto;border:1px solid #626e7b;border-radius:5px;background:linear-gradient(#414850,#303840);box-shadow:var(--sr-relief);color:#e0e6ef;touch-action:none}
-#studio-refined .sr-layer-row.is-off{background:linear-gradient(#414850,#303840);border-color:#626e7b;color:#b7c2cf}
-#studio-refined .sr-layer-row.is-current{box-shadow:var(--sr-relief)}
-#studio-refined .sr-layer-row.is-dragging{opacity:.25}
-#studio-refined .sr-layer-toggle{display:flex;align-items:center;gap:9px;flex:1;min-width:0;align-self:stretch;background:transparent;border:0;color:inherit;padding:9px 4px 9px 11px;text-align:left;letter-spacing:0}
-#studio-refined .sr-layer-number{color:#aab8c8;font-size:11px;font-variant-numeric:tabular-nums;flex:none}
-#studio-refined .sr-layer-row.is-off .sr-layer-number{color:#aab8c8}
-#studio-refined .sr-layer-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;user-select:none}
-#studio-refined .sr-link{flex:0 0 29px;height:38px;display:flex;align-items:center;justify-content:center;background:transparent;color:#bacbbf;border:0;border-left:1px solid #82908730;border-radius:0 4px 4px 0;padding:5px}
-#studio-refined .sr-link svg{width:14px;height:14px}
-#studio-refined .sr-link:hover{background:#ffffff0a;color:#fff0da}
 #studio-refined .sr-stack-note{margin-top:12px;color:#939faf;font-size:11px}
-#studio-refined .sr-drop-line{position:absolute;left:-5px;right:-5px;height:3px;background:#efbd73;pointer-events:none;z-index:7;box-shadow:0 0 10px #efbd7340;border-radius:2px}
-#studio-refined .sr-drag-ghost{position:absolute;z-index:30;opacity:.95;pointer-events:none;box-shadow:0 10px 25px #0008;transform:rotate(-1deg)}
-#studio-refined .sr-rename{min-width:0;max-width:100%;width:100%;font:400 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff0d5;background:#20272d;border:1px solid #8a9bad;border-radius:3px;padding:6px}
-#studio-refined .sr-monitor{min-width:0;align-self:start}
-#studio-refined .sr-monitor-row{height:calc(4 * var(--sr-key-size) + 36px);display:grid;grid-template-columns:minmax(0,1fr) var(--sr-key-size);gap:12px;align-items:start}
-#studio-refined .sr-lcd{display:grid;grid-template-rows:64px minmax(0,1fr);height:100%;background:#0b0f13;border:5px solid #171b20;border-top-color:#0a0d10;border-left-color:#101419;border-bottom-color:#454b52;border-right-color:#353b42;border-radius:7px;box-shadow:inset 0 3px 8px #000d,0 -2px 5px #0008,0 1px 0 #ffffff24;overflow:hidden;min-width:0}
-/* The former 32px footer joins the header; the preview keeps its dimensions. */
-#studio-refined .sr-lcd-top{background:#0b1018;display:grid;grid-template-rows:25px minmax(0,1fr);min-width:0;color:#bfcbd9}
-#studio-refined .sr-monitor-config{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:stretch;border-bottom:1px solid #293440;font-size:11px;line-height:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#studio-refined .sr-monitor-config>span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 6px;text-align:center}
-#studio-refined .sr-monitor-config>span+span{border-left:1px solid #293440}
-#studio-refined .sr-monitor-air{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;color:#bfcbd9;font-size:24px;font-weight:600;line-height:1;letter-spacing:.5px;white-space:nowrap}
-#studio-refined .sr-monitor-air[data-state=live]{color:#ff2535}
-#studio-refined .sr-monitor-air[data-state=paused]{color:#edc06b}
-#studio-refined .sr-picture{position:relative;min-height:0;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background-color:#262e38;background-image:conic-gradient(#333d49 25%,transparent 0 50%,#333d49 0 75%,transparent 0);background-size:9px 9px}
 #studio-refined .sr-scene{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 0,#527284 0,transparent 65%),linear-gradient(145deg,#304555,#152638 70%,#24394c)}
 #studio-refined .sr-bug{position:absolute;right:10px;top:10px;font-size:11px;background:#aa5147;color:#ffede7;padding:2px 7px;letter-spacing:.8px}
 #studio-refined .sr-weather{position:absolute;right:9px;bottom:14px;font-size:11px;color:#e2ebf6;border-top:1px solid #acbccd;padding-top:4px}
@@ -198,612 +645,499 @@
 #studio-refined .sr-lower{position:absolute;left:9px;bottom:14px;background:#112032e6;border-left:3px solid #dfa95c;padding:9px 11px;box-shadow:0 4px 14px #0005;width:67%}
 #studio-refined .sr-lower small{display:none}
 #studio-refined .sr-lower strong{font-size:clamp(13px,1.7vw,20px);line-height:1.2;font-weight:500;color:#f0f4fa}
-#studio-refined .sr-view-buttons{display:flex;flex-direction:column;gap:12px;height:100%}
-#studio-refined .sr-view-buttons>.sr-key{flex:0 0 var(--sr-key-size)}
-#studio-refined .sr-master-audio{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
 #studio-refined .sr-master-meter-caption{font-size:8px;letter-spacing:.2px;color:#9aabbd;white-space:nowrap}
-#studio-refined .sr-master-meter-slot .sr-audio-meter{margin-left:0;width:26px;height:32px;gap:6px;flex-basis:26px}
-
-
-#studio-refined .is-key .sr-picture{background:#07090c}
 #studio-refined .is-key .sr-scene{background:#fff}
 #studio-refined .is-key .sr-bug{background:#fff;color:#fff}
 #studio-refined .is-key .sr-lower{background:#c9c9c9;border-color:#fff;box-shadow:0 4px 14px #fff5}
 #studio-refined .is-key .sr-lower strong,#studio-refined .is-key .sr-weather{color:#fff}
-#studio-refined .sr-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows 300ms cubic-bezier(.22,.7,.25,1);background:#1e252d;border-radius:0}
-#studio-refined .sr-drawer.open{grid-template-rows:1fr}
-#studio-refined .sr-drawer-inner{overflow:hidden;visibility:hidden;transition:visibility 300ms}
-#studio-refined .sr-drawer.open .sr-drawer-inner{visibility:visible}
-#studio-refined .sr-settings{padding:18px 24px 22px;border-top:1px solid #4b5868}
-#studio-refined .sr-drawer-heading{display:flex;justify-content:space-between;align-items:center;color:#bfcbda;letter-spacing:.7px;font-size:11px;margin-bottom:16px}
-#studio-refined .sr-fields{display:grid;grid-template-columns:1.4fr auto 1fr 1fr 1.4fr;gap:16px}
-#studio-refined label{display:flex;flex-direction:column;gap:7px;font-size:11px;letter-spacing:.8px;color:#aebdd0;min-width:0}
-#studio-refined .sr-select-wrap{position:relative;min-width:0}
-#studio-refined .sr-select-wrap>select{display:block}
-#studio-refined select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;background:#171e26;color:#e3ebf5;border:1px solid #546172;border-radius:4px;padding:11px 36px 11px 12px;font:400 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:inset 0 2px 4px #0003}
-#studio-refined .sr-select-wrap>svg{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#c6d3e4;pointer-events:none}
-#studio-refined details{margin-top:16px;color:#b8c7da;font-size:11px}
-#studio-refined details label{max-width:180px;margin-top:12px}
-#studio-refined footer{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:43px;padding:6px 24px;background:#21272d;color:#9faec0;font-size:11px;border-top:1px solid #424c58;border-radius:0 0 12px 12px}
-#studio-refined .sr-text-button{color:#adbdcf;background:transparent;border:0;padding:6px;font-size:11px;min-height:30px}
-#studio-refined .sr-diagnostics{padding:12px 24px;background:#19212a;color:#afc1d8;font-size:11px;border-radius:0 0 12px 12px}
-#studio-refined .sr-diagnostics{display:grid;--sr-diagnostic-gap:24px;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px var(--sr-diagnostic-gap);font-variant-numeric:tabular-nums}
-#studio-refined .sr-diagnostic-metric,#studio-refined .sr-diagnostic-detail{min-width:0;white-space:nowrap;overflow-x:auto;line-height:18px}
-#studio-refined .sr-diagnostic-detail{grid-column:1 / -1;color:#8d9daf}
-#studio-refined .sr-diagnostic-group{min-width:0;grid-column:span 2}
-#studio-refined .sr-diagnostic-rendering{grid-column:span 1}
-#studio-refined .sr-diagnostic-group h4{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #ffffff14;color:#d3deea;font-size:10px;font-weight:600;letter-spacing:1px}
-#studio-refined .sr-diagnostic-group dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px var(--sr-diagnostic-gap);line-height:18px}
-#studio-refined .sr-diagnostic-rendering dl{grid-template-columns:minmax(0,1fr)}
-#studio-refined .sr-diagnostic-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;min-width:0}
-#studio-refined .sr-diagnostic-group dt{min-width:0;color:#8d9daf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#studio-refined .sr-diagnostic-group dd{margin:0;text-align:right;min-width:0;white-space:nowrap;overflow-x:auto}
-
-#studio-refined [hidden]{display:none!important}
 #studio-refined .sr-url-editor{position:absolute;z-index:20;width:340px;max-width:calc(100% - 24px);border:1px solid #788597;border-radius:7px;padding:15px;background:#2b3542;box-shadow:0 12px 32px #0007;color:#e9eff8}
 #studio-refined .sr-editor-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 #studio-refined .sr-editor-heading strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}
-#studio-refined .sr-url-combobox{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(0,1.2fr);gap:12px;min-width:0;align-items:stretch}
-#studio-refined .sr-url-combobox .sr-select-wrap{display:block;width:100%}
 #studio-refined .sr-url-examples{cursor:pointer}
-#studio-refined .sr-url-input{min-width:0;width:100%;padding:10px;font:400 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#17212c;color:#e7effa;border:1px solid #7c8ea5;border-radius:3px}
-#studio-refined .sr-editor-actions{display:flex;justify-content:end;gap:10px;margin-top:14px}
-
 #studio-refined .sr-save{background:linear-gradient(#efce98,#cda266);color:#352a1b;border-color:#e7c597}
-#studio-refined .sr-modal{position:absolute;inset:0;min-height:100%;z-index:40;padding:24px;display:flex;align-items:center;justify-content:center;background:#10151cc9;backdrop-filter:blur(3px);border-radius:12px}
-#studio-refined .sr-dialog{background:#2d3743;color:#e9eff7;border:1px solid #78889c;border-radius:8px;padding:24px;max-width:100%;width:320px;text-align:center;box-shadow:0 12px 30px #0007}
-#studio-refined .sr-dialog>svg{width:23px;height:23px;color:#e5bc81}
-#studio-refined .sr-dialog h3{font-size:18px;font-weight:500;margin:14px 0 10px}
-#studio-refined .sr-dialog p{color:#c0cede;font-size:12px;margin:0 0 22px}
-#studio-refined .sr-dialog>div{display:flex;justify-content:center;gap:12px}
-#studio-refined .sr-live-warning .sr-dialog{border:2px solid #e68175;width:420px}
-#studio-refined .sr-live-warning h3{color:#ffb0a4}
-#studio-refined .sr-live-warning p{font-size:14px;line-height:1.6}
-
-@container (max-width:940px){#studio-refined .sr-front{grid-template-columns:187.5px 134px minmax(155px,1fr) minmax(260px,1.6fr);gap:15px;padding:24px 18px}#studio-refined .sr-logo{font-size:19px}#studio-refined .sr-monitor-row{grid-template-columns:minmax(0,1fr) var(--sr-key-size);gap:9px}}
-@container (max-width:780px){#studio-refined .sr-front{grid-template-columns:187.5px 134px minmax(0,1fr);gap:20px}#studio-refined .sr-monitor{grid-column:2 / span 2;grid-row:2}#studio-refined .sr-identity{grid-column:1;grid-row:1 / span 2}#studio-refined .sr-fields{grid-template-columns:1fr 1fr}#studio-refined .sr-layers{grid-column:3;grid-row:1}#studio-refined .sr-layer-list{min-height:0}#studio-refined .sr-monitor-row{grid-template-columns:minmax(0,1fr) var(--sr-key-size)}#studio-refined .sr-power{margin-top:auto}}
-@container (max-width:520px){#studio-refined .sr-front{grid-template-columns:1fr 1fr;gap:20px 16px;padding:20px 16px}#studio-refined .sr-identity{grid-column:1 / span 2;grid-row:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#studio-refined .sr-logo{font-size:22px}#studio-refined .sr-output{grid-column:2;grid-row:2}#studio-refined .sr-power{grid-column:1;grid-row:2;margin:0}#studio-refined .sr-controls{grid-column:1;grid-row:2}#studio-refined .sr-layers{grid-column:2;grid-row:2}#studio-refined .sr-monitor{grid-column:1 / span 2;grid-row:3}#studio-refined .sr-fields{grid-template-columns:1fr}#studio-refined .sr-layer-name{font-size:11px}#studio-refined .sr-layer-toggle{padding-left:7px;gap:5px}#studio-refined .sr-layer-number{display:none}#studio-refined .sr-link{flex-basis:27px}#studio-refined .sr-settings{padding:18px 16px}#studio-refined select,#studio-refined .sr-url-input{font-size:16px}#studio-refined .sr-matrix{gap:12px 8px}#studio-refined footer{padding:6px 16px;font-size:11px}#studio-refined .sr-feedback{max-width:65%}#studio-refined .sr-layer-row{min-height:42px}}
-#studio-refined .sr-delete{margin-right:auto}
-#studio-refined .sr-small-button.sr-delete.is-armed{background:linear-gradient(#b0463d,#80281f);border-color:#ec8576;color:#fff;text-shadow:none}
-/* POWER armed (outside PLAY): red symbol, label OFF. In PLAY: red symbol blinking for 5 s. */
-#studio-refined .sr-power:is(.is-armed,.is-air-warning) .sr-power-icon{color:#ff6f61;filter:drop-shadow(0 0 2px #ff5a4caa) drop-shadow(0 0 5px #ff5a4c66)}
-#studio-refined .sr-power.is-air-warning .sr-power-icon{animation:sr-power-blink 1s step-end 5}
-@keyframes sr-power-blink{50%{opacity:.15}}
-/* Quitting refused in PLAY: the ON AIR label blinks inverted (red background, black text) for 5 s. */
-#studio-refined .sr-monitor-air{--sr-air-color:#bfcbd9;--sr-air-bg:transparent}
-#studio-refined .sr-monitor-air[data-state=live],#studio-refined .sr-solo-tally[data-state=live]{--sr-air-color:#ff2535}
-#studio-refined .sr-monitor-air[data-state=paused],#studio-refined .sr-solo-tally[data-state=paused]{--sr-air-color:#edc06b}
-#studio-refined .sr-solo-tally{--sr-air-bg:#0b0f13cc}
-#studio-refined :is(.sr-monitor-air,.sr-solo-tally).is-air-warning{animation:sr-air-invert 1s step-end 5}
-#studio-refined .sr-solo-tally.is-air-warning .sr-air-dot{visibility:hidden}
-@keyframes sr-air-invert{0%{background:#ff2535;color:#000}50%{background:var(--sr-air-bg);color:var(--sr-air-color)}}
-
+@container (max-width:520px){#studio-refined .sr-output{grid-column:2;grid-row:2}}
 #studio-refined .sr-output-values{display:flex;align-items:baseline;gap:4.5px;flex-wrap:wrap;margin-top:6px}
 #studio-refined .sr-output-values .sr-format-label,#studio-refined .sr-output-values .sr-output-kind{margin:0;display:inline}
-
-#studio-refined .sr-visibility-light{margin-left:auto}
-
-#studio-refined .sr-layer-toggle{padding-right:12px;gap:9px}
-#studio-refined .sr-audio-meter{-webkit-app-region:no-drag;user-select:none}
-#studio-refined .is-mono .sr-audio-meter{justify-content:center}
-
-#studio-refined .sr-layer-row .sr-audio-meter,#studio-refined .sr-composite-audio-meter{cursor:pointer}
-#studio-refined .sr-audio-meter{display:flex;align-items:end;gap:3px;flex:0 0 13px;width:13px;height:24px;margin-left:auto}
-
-
-
-
-
-
-
-
-
-
-#studio-refined .sr-audio-meter+.sr-visibility-light{margin-left:3px}
-
-#studio-refined .sr-name-input{min-width:0;width:100%;padding:10px;font:400 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#17212c;color:#e7effa;border:1px solid #7c8ea5;border-radius:3px}
+#studio-refined .sr-audio-meter{-webkit-app-region:no-drag}
+#studio-refined .sr-composite-audio-meter{cursor:pointer}
 #studio-refined .sr-url-editor label+label{margin-top:14px}
-#studio-refined .sr-front{column-gap:22px}
-#studio-refined .sr-layer-list{width:calc(100% + 8px);padding-right:2px;scrollbar-width:thin}
-#studio-refined .sr-layer-list::-webkit-scrollbar{width:6px}
-#studio-refined .sr-layer-list::-webkit-scrollbar-thumb{background:#647180;border-radius:3px}
 #studio-refined .sr-url-editor{width:360px}
-@container (max-width:520px){#studio-refined .sr-front{column-gap:16px}#studio-refined .sr-name-input{font-size:16px}}
-#studio-refined .sr-device strong,#studio-refined .sr-output .sr-format-label{font-size:13px;font-weight:500;line-height:1.4;letter-spacing:0}
-#studio-refined .sr-device strong{margin-top:6px}
-#studio-refined .sr-device .sr-caption,#studio-refined .sr-output>.sr-caption{font-size:11px;font-weight:400;line-height:1.4;letter-spacing:.65px}
-
-#studio-refined .sr-dummy:disabled{opacity:1}
-#studio-refined .sr-key:is([data-action="play"],[data-action="pause"],[data-action="add"]):disabled{opacity:1}
-#studio-refined .sr-key:is([data-action="play"],[data-action="pause"],[data-action="add"]):disabled>span{opacity:.22;text-shadow:none}
+#studio-refined .sr-output .sr-format-label{font-size:13px;font-weight:500;line-height:1.4;letter-spacing:0}
+#studio-refined .sr-output>.sr-caption{font-size:11px;font-weight:400;line-height:1.4;letter-spacing:.65px}
 #studio-refined .sr-edit-active{background:linear-gradient(#e5d0ac,#ba9b71);color:#322b22;border-color:#bda580}
-#studio-refined .sr-timing-settings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}#studio-refined .sr-timing-settings input{background:#171e26;color:#e3ebf5;border:1px solid #546172;border-radius:4px;padding:10px 12px;max-width:150px}#studio-refined .sr-timing-hint{font-size:12px;color:#afbdcf;line-height:1.5}
-/* Setup: MUTE SDI AUDIO shows a red LED when the SDI audio is muted. */
-#studio-refined .sr-master-mute[aria-pressed=true] .sr-status-led{background:var(--sr-led-red);box-shadow:var(--sr-led-red-glow)}
-/* REFRESH is a button beside the device select: below the caption row (22 px + 7 px gap), at the select height. */
-#studio-refined .sr-fields>.sr-refresh{align-self:start;margin-top:29px;height:39px;min-height:39px;padding:0 14px;gap:7px;letter-spacing:.8px}
-
-
-#studio-refined .sr-fields{align-items:end}
+#studio-refined .sr-timing-settings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+#studio-refined .sr-timing-settings input{background:#171e26;color:#e3ebf5;border:1px solid #546172;border-radius:4px;padding:10px 12px;max-width:150px}
 #studio-refined .sr-custom-size{display:flex;align-items:end;gap:12px;margin-top:16px;color:#afbdcf;font-size:12px}
 #studio-refined .sr-custom-size label{max-width:135px}
 #studio-refined .sr-custom-size>span{padding-bottom:9px}
 #studio-refined .sr-custom-size input{width:100%;min-width:0;background:#171e26;color:#e3ebf5;border:1px solid #546172;border-radius:4px;padding:10px 12px;font:400 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#studio-refined .sr-layer-editor{padding:18px 24px 22px;border-top:1px solid #4b5868}
-#studio-refined .sr-layer-fields{display:grid;grid-template-columns:minmax(120px,1fr) minmax(180px,2.2fr) auto;align-items:end;gap:16px}
 #studio-refined .sr-visible-field{flex-direction:row;align-items:center;gap:8px;min-height:39px;white-space:nowrap}
-
-
-#studio-refined .sr-gain-field{display:flex;flex-direction:column;gap:8px;min-width:340px;width:440px;max-width:100%}
-#studio-refined .sr-audio-fader{display:flex;align-items:start;gap:20px}
-#studio-refined .sr-fader-track{flex:1;min-width:0;position:relative;padding-bottom:26px}
-#studio-refined .sr-fader-track .sr-layer-gain{width:100%}
-#studio-refined .sr-fader-track .sr-layer-gain{position:relative;z-index:2}
-
-
-
 #studio-refined .sr-layer-editor .sr-delete,#studio-refined .sr-layer-editor [data-action="reload-one"]{position:relative;top:10px}
-#studio-refined .sr-layer-audio label{max-width:none;margin-top:0}
-#studio-refined .sr-gain-entry{display:flex;flex-direction:row;align-items:center;gap:7px;font-size:12px;color:#c6d3e4}
-#studio-refined .sr-gain-db{width:86px;min-height:34px;padding:6px 24px 6px 8px;border:1px solid #637181;border-radius:4px;background:#17212c;color:#e7effa;font:400 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
-#studio-refined .sr-db-input-wrap{position:relative;display:inline-flex}
-#studio-refined .sr-gain-db::-webkit-inner-spin-button,#studio-refined .sr-gain-db::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#studio-refined .sr-gain-stepper{position:absolute;right:3px;top:2px;bottom:2px;width:17px;display:flex;flex-direction:column}
-#studio-refined .sr-gain-step{display:grid;place-items:center;flex:1;min-height:0;padding:0;border:0;background:transparent;color:#eef4fc;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
-#studio-refined .sr-gain-step:hover{background:#ffffff18;border-radius:2px}
-
-
-
-
-#studio-refined .sr-editor-meter{display:flex;align-items:center;gap:14px;min-height:65px;padding-left:8px;width:148px;flex:0 0 148px}
-#studio-refined .sr-meter-caption{width:96px;flex:0 0 96px;white-space:nowrap;font-size:10px;letter-spacing:.7px;color:#9aabbd}
-#studio-refined .sr-drawer-meter-slot{width:30px;flex:0 0 30px}
-#studio-refined .sr-drawer-audio-meter{margin-left:0;width:30px;height:47px;gap:6px;flex-basis:30px}
-
-
-
 #studio-refined .sr-editor-title{overflow-wrap:anywhere}
-@container (max-width:780px){#studio-refined .sr-layer-fields{grid-template-columns:1fr 1fr}#studio-refined .sr-layer-fields>label:nth-child(2){grid-column:1 / span 2;grid-row:2}}
-@container (max-width:520px){#studio-refined .sr-layer-editor{padding:18px 16px}#studio-refined .sr-layer-fields{gap:12px}#studio-refined .sr-custom-size input{font-size:16px}}
-#studio-refined .sr-driver-help{color:#c7d2df;font-size:12px}
-#studio-refined .sr-driver-head{display:flex;justify-content:space-between;align-items:start;gap:16px}
-#studio-refined .sr-driver-head strong{font-size:15px;font-weight:500;color:#e9d0aa}
-#studio-refined .sr-driver-head p{font-size:12px;margin:6px 0 0;color:#aebdd0}
-#studio-refined .sr-driver-help ol{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;padding-left:20px;margin:22px 0 0}
-#studio-refined .sr-driver-help li{padding-left:3px}
-#studio-refined .sr-driver-help li strong{display:block;font-weight:500;color:#e0e8f2;margin-bottom:5px}
-#studio-refined .sr-driver-help li span{display:block;font-size:12px;line-height:1.6}
-#studio-refined .sr-driver-help a{color:#e3c18c}
-
-@container (max-width:600px){#studio-refined .sr-driver-help ol{grid-template-columns:1fr}#studio-refined .sr-driver-head{flex-wrap:wrap}}
+@container (max-width:520px){#studio-refined .sr-custom-size input{font-size:16px}}
 #studio-refined .sr-test-pattern{position:absolute;left:10%;right:10%;top:20%;padding:12px;background:#14263bd9;border-left:3px solid #d7ad72;color:#edf2f7;box-shadow:0 5px 15px #0005}
 #studio-refined .sr-test-pattern strong{display:block;font-size:16px;font-weight:500}
 #studio-refined .sr-test-pattern>span{font-size:11px;color:#c3cedd}
 #studio-refined .sr-test-pattern>div{display:flex;gap:5px;margin-top:10px}
 #studio-refined .sr-test-pattern i{height:18px;flex:1;background:#56b8df}
-#studio-refined .sr-test-pattern i:nth-child(1){opacity:.25}#studio-refined .sr-test-pattern i:nth-child(2){opacity:.5}#studio-refined .sr-test-pattern i:nth-child(3){opacity:.75}
+#studio-refined .sr-test-pattern i:nth-child(1){opacity:.25}
+#studio-refined .sr-test-pattern i:nth-child(2){opacity:.5}
+#studio-refined .sr-test-pattern i:nth-child(3){opacity:.75}
 #studio-refined .is-key .sr-test-pattern{background:#c9c9c9;border-color:#fff;color:#fff}
 #studio-refined .is-key .sr-test-pattern i{background:#fff}
-#studio-refined .sr-fields{align-items:start}
-#studio-refined .sr-fields>label:nth-child(3),#studio-refined .sr-fields>label:nth-child(4),#studio-refined .sr-browser-column>label{padding-top:0}
+#studio-refined .sr-browser-column>label{padding-top:0}
 #studio-refined .sr-browser-column{min-width:0}
-#studio-refined .sr-field-caption{display:flex;align-items:center;min-height:22px}
 #studio-refined .sr-browser-column .sr-custom-size{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;margin-top:16px;align-items:end}
 #studio-refined .sr-browser-column .sr-custom-size label{max-width:none;min-width:0}
 #studio-refined .sr-browser-column .sr-custom-size input{padding-left:8px;padding-right:4px}
-@media(prefers-reduced-motion:reduce){#studio-refined .sr-drawer,#studio-refined .sr-drawer-inner{transition:none}}
-
-/* Stretch the monitor meter from below KEY to the monitor bottom. */
-#studio-refined .sr-master-audio{flex:1;min-height:0;margin-top:0;margin-bottom:0;align-self:stretch}
-#studio-refined .sr-master-meter-slot .sr-audio-meter{height:100%;align-items:stretch}
-
-
-
-/* The output backdrop reaches the drawer edges behind its header. */
-#studio-refined .sr-audio-content{position:relative;isolation:isolate}
-#studio-refined .sr-audio-content:before{content:"";position:absolute;z-index:-1;top:1px;bottom:0;right:0;width:214px;background:#141b23;pointer-events:none}
-#studio-refined .sr-audio-lanes .sr-audio-strip:last-child{border-right:0}
-#studio-refined .sr-audio-output{position:relative;z-index:1;border-left:0}
-@container (max-width:520px){#studio-refined .sr-audio-content:before{width:161px}}
-
-#studio-refined .sr-audio-fields{flex-wrap:wrap}
-
-/* Horizontal source meter and right-aligned controls in the layer editor only. */
-#studio-refined .sr-layer-editor .sr-audio-fields{display:grid;grid-template-columns:minmax(280px,440px) minmax(120px,1fr) auto;gap:24px;align-items:center}
-#studio-refined .sr-layer-editor .sr-gain-field{min-width:0;width:100%}
-#studio-refined .sr-layer-editor .sr-editor-meter{width:auto;min-width:0;min-height:65px;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
-#studio-refined .sr-layer-editor .sr-drawer-meter-slot{width:100%;flex:none}
-#studio-refined .sr-layer-editor .sr-drawer-audio-meter{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;height:24px;flex:none;margin:0}
-
-
-#studio-refined .sr-layer-channel-buttons{display:flex;align-items:center;justify-content:flex-end;gap:12px}
-@container (max-width:780px){#studio-refined .sr-layer-editor .sr-audio-fields{grid-template-columns:minmax(0,1fr) minmax(120px,1fr)}#studio-refined .sr-layer-channel-buttons{grid-column:1/-1}}
-
-/* A vertical flex basis on the former horizontal caption displaced the meter. */
-#studio-refined .sr-layer-editor .sr-editor-meter{position:relative;align-self:stretch;justify-content:center;padding-top:14px}
-#studio-refined .sr-layer-editor .sr-editor-meter .sr-meter-caption{position:absolute;top:0;left:0;width:auto;flex:none}
-
-#studio-refined .sr-layer-channel-buttons{position:relative;top:5px}
-/* Shared standalone audio controls: layout adapters only. */
-#studio-refined .sr-monitor-row{grid-template-rows:minmax(0,1fr)}
-#studio-refined .sr-master-meter-slot{contain:size}
-#studio-refined gain-slider{-webkit-app-region:no-drag;flex:none}
-#studio-refined .sr-fader-track{padding-bottom:0}
-#studio-refined .sr-fader-track .sr-layer-gain{display:block;width:100%;height:50px;margin:0;border:0;background:none;box-shadow:none}
-#studio-refined .sr-vertical-controls{height:180px;align-items:center}
-#studio-refined .sr-vertical-controls gain-slider{height:180px;width:60px}
-#studio-refined .sr-audio-meter{display:inline-block;align-self:center;flex:none;width:auto;height:auto;margin:0 0 0 auto;user-select:none;-webkit-app-region:no-drag}
-#studio-refined .sr-layer-row .sr-audio-meter{width:17px;height:33px}
-#studio-refined .sr-vertical-meter{width:auto!important;height:auto!important;flex-basis:auto!important;margin:0!important;--audio-led-size:6px;--audio-led-gap:2px}
-#studio-refined .sr-master-meter-slot .sr-audio-meter{width:auto;height:auto;margin:0}
-#studio-refined .sr-layer-editor .sr-drawer-audio-meter{display:inline-block;flex:none;width:auto;height:auto;margin:0;--audio-led-gap:2px}
-#studio-refined .sr-layer-editor .sr-drawer-meter-slot{display:flex;align-items:center;min-width:0}
-/* Read-only layer visibility, separated from the audio controls. */
-#studio-refined .sr-audio-active{display:flex;align-items:center;justify-content:center;gap:8px;height:26px;margin:0 0 18px;color:#aebbc9;font-size:10px;letter-spacing:.6px;user-select:none}
-#studio-refined .sr-audio-active.is-active .sr-status-led{background:var(--sr-led-green);box-shadow:var(--sr-led-green-glow)}
-#studio-refined .sr-audio-active:not(.is-active) .sr-status-led{background:#303841;box-shadow:inset 0 1px 2px #0009}
-#studio-refined .sr-audio-active.is-output{visibility:hidden}
-#studio-refined .sr-audio-strip.is-hidden :is(.sr-audio-title,.sr-audio-db){color:#535e6a}
-#studio-refined .sr-audio-strip.is-hidden gain-slider{opacity:.35}
-#studio-refined .sr-audio-strip.is-hidden .sr-audio-active{color:#626e7b}
+#studio-refined gain-slider{-webkit-app-region:no-drag}
 </style>
-<!-- BEGIN GENERATED STUDIO SKIN -->
-<style>
-/* Approved button material; used by native buttons and studio-button[skin="graphite"]. */
-/* Approved graphite facade, matte keys and asymmetric monitor recess.
-   This stylesheet changes paint only; layout and the native preview rect stay intact. */
-#studio-refined {
-  --sr-key-size:var(--studio-key-size,62px);
-  --studio-face:radial-gradient(ellipse at 35% 0%,#67707925,transparent 75%),linear-gradient(135deg,#434b53,#30373f 55%,#262c33);
-  --studio-edge:#101418;
-  --studio-relief:inset 0 1px 1px #c5d0da3b,inset 1px 0 1px #c5d0da16,inset -2px -3px 4px #05080c88,0 1px 0 #080b0d,1px 3px 3px #000a,-1px -1px 1px #090c10;
-}
-#studio-refined :is(.sr-key,.sr-small-button) {
-  background:var(--studio-face);border-color:var(--studio-edge);box-shadow:var(--studio-relief);color:#c5cdd5;
-}
-#studio-refined .sr-key {border-radius:9px;color:#adb4bb;text-shadow:0 1px 1px #0005}
-#studio-refined .sr-small-button {border-radius:6px}
-#studio-refined .sr-key.sr-amber {color:#ffd077;text-shadow:0 0 2px #ffc15b70,0 0 8px #ffad2230}
-#studio-refined .sr-key.sr-red {color:#ff1427;text-shadow:0 0 2px #ff0b2380,0 0 8px #ff001d33}
-#studio-refined .sr-key.sr-green {color:#88f5a7;text-shadow:0 0 4px #69e78e50}
-#studio-refined .sr-small-button.sr-delete {color:#ff9b8e;text-shadow:0 0 5px #ff66551f}
-#studio-refined .sr-small-button.sr-quit {color:#ff9b8e}
-#studio-refined :is(.sr-key,.sr-small-button):active:not(:disabled) {
-  box-shadow:inset 0 1px 3px #0008,0 1px 1px #0009;
-}
-
-/* Approved graphite facade, matte keys and asymmetric monitor recess.
-   This stylesheet changes paint only; layout and the native preview rect stay intact. */
-#studio-refined .sr-chassis {
-  --sr-relief:var(--studio-relief);
-  background-color:#0b0d10;
-  background-image:linear-gradient(180deg,#232528 0%,#202225 5%,#1b1d20 17%,#141619 40%,#0e1013 70%,#090b0e 94%,#07090c 100%);
-  background-size:100% var(--studio-front-height,335px);background-repeat:no-repeat;
-  border-color:#474b50 #1b2025 #070a0d #30353b;
-  box-shadow:inset 0 1px 1px #c0c8d026,inset 0 -10px 16px #03070c66;
-}
-#studio-refined .sr-front {
-  position:relative;isolation:isolate;border-radius:11px 11px 0 0;
-  background:radial-gradient(ellipse 160% 100% at 35% -10%,#c0c4c908,transparent 70%);
-}
-#studio-refined .sr-front > * {position:relative;z-index:3}
-#studio-refined .sr-front::before {
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
-  background:linear-gradient(180deg,#d9e0e509,transparent 24%,transparent 70%,#00000030);
-}
-#studio-refined .sr-front::after {
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888888' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
-  background-size:100px 100px;opacity:.14;filter:contrast(1.1);mix-blend-mode:soft-light;
-  -webkit-mask-image:linear-gradient(#000,#0009);mask-image:linear-gradient(#000,#0009);
-}
-#studio-refined .sr-layer-row,
-#studio-refined .sr-layer-row.is-off {
-  background:var(--studio-face);border-color:var(--studio-edge);border-radius:6px;
-  box-shadow:var(--studio-relief);
-}
-/* Left + right remain 10px in total, preserving the existing video viewport. */
-#studio-refined .sr-lcd {
-  border-style:solid;border-width:5px 8px 5px 2px;border-radius:8px;
-  border-color:#10151b #202830 #252f39 #39434e;background:#080c12;
-  box-shadow:-1px 0 0 #89939e6b,1px 0 0 #57616c55,0 -1px 1px #151a20,0 1px 1px #5d68734a,inset -2px 0 2px #000c,inset 0 2px 3px #000b;
-}
-#studio-refined .sr-lcd-top,#studio-refined .sr-monitor-config {background:#080c12}
-/* Keep the status banner distinct from black video without moving the preview. */
-#studio-refined .sr-lcd-top {box-shadow:inset 0 -1px 0 #46515e}
-/* Recessed tray: dark contact edge under the facade, fading into the tray. */
-#studio-refined .sr-drawer {
-  position:relative;isolation:isolate;
-  background:linear-gradient(180deg,#0a0e13 0,#121920 10px,#192129 32px,#1b232b 100%);
-  box-shadow:inset 5px 0 8px #03070b66,inset -5px 0 8px #03070b66;
-}
-#studio-refined .sr-drawer::before {
-  content:'';position:absolute;inset:0 0 auto;height:14px;pointer-events:none;z-index:1;
-  background:linear-gradient(180deg,#020407cc,#03070b66 35%,transparent);
-  box-shadow:inset 0 1px 0 #000b;
-}
-#studio-refined .sr-drawer :is(.sr-settings,.sr-layer-editor) {border-top-color:#06090d}
-/* A separate raised diagnostic strip: a 3px shoulder and a short contact shadow. */
-#studio-refined footer {
-  position:relative;isolation:isolate;z-index:2;
-  background:linear-gradient(180deg,#333b43 0%,#2a323a 12%,#232b33 82%,#1a2129 100%);
-  border-top-color:#68727c;color:#b8c5d2;
-  box-shadow:0 -3px 5px #0009,inset 0 1px 0 #c4cfda24,inset 0 -2px 1px #080d13b3;
-}
-#studio-refined footer::before {
-  content:'';position:absolute;left:0;right:0;top:-3px;height:2px;pointer-events:none;
-  background:linear-gradient(#11171d,#4b555f);box-shadow:0 -2px 3px #0007;
-}
-#studio-refined .sr-diagnostics {background:#161e26;border-top:1px solid #0b1118}
-</style>
-<!-- END GENERATED STUDIO SKIN -->
-<!-- BEGIN GENERATED AUDIO CONTROLS -->
+<!-- BEGIN GENERATED STUDIO MODULE JS -->
 <script>
-// Generated by tools/sync-ui-controls.py; edit the CSS sources.
-const classicButtonCSS = ":host{display:inline-block;vertical-align:middle;--studio-key-size:62px}\n    button{box-sizing:border-box;font:500 11px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;letter-spacing:.3px;cursor:default;background:linear-gradient(#4e5c6c,#354353);color:#ecf2f9;border:1px solid #7c8ea4;border-radius:4px;min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 #ffffff15;display:inline-flex;align-items:center;justify-content:center;gap:10px}\n    button:disabled{opacity:.45}\n    :host([square]) button{width:var(--studio-key-size);height:var(--studio-key-size);min-height:0;border-radius:5px;border:1px solid #6c747f;box-shadow:inset 0 1px 0 #ffffff38,0 3px 0 #111417,0 5px 8px #0004;flex-direction:column;gap:7px;padding:5px;white-space:nowrap;background:linear-gradient(#4c535c,#353b43);color:#edf1f6}\n    :host([square]) button:active:not(:disabled){transform:translateY(1px)}\n    :host([variant=\"amber\"]) button{background:linear-gradient(#f8dfa8,#d9a556);color:#453318;border-color:#e5c18b}\n    :host([square][variant=\"play\"][pressed]) button{background:linear-gradient(#d3978c,#aa695e);color:#fff0e9;border-color:#dcaa9b}\n    :host([variant=\"delete\"]) button{background:#403638;color:#e0b4ad;border-color:#756066}\n    :host([variant=\"quit\"]) button{background:linear-gradient(#d3978c,#aa695e);color:#fff0e9;border-color:#dcaa9b}\n    :host([variant=\"refresh\"]) button{gap:5px;font-size:11px;padding:0;min-height:22px}\n    :host([led]) button{min-height:39px;padding:10px 16px;white-space:nowrap}\n    :host([square][led]) button{padding:5px;min-height:0}\n    .text{text-align:center;line-height:1.35}\n    .power-icon{display:none;width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#88f5a7;filter:drop-shadow(0 0 2px #69e78eaa) drop-shadow(0 0 5px #69e78e66)}\n    :host([variant=\"power\"]) .power-icon{display:block}\n    :host([variant=\"power\"]) .led{display:none}\n    :host([variant=\"power\"][disabled]) .power-icon{color:#91a298;filter:none}\n    .led{display:none;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9dee4 55%,#939da9);box-shadow:0 0 4px #ffffff35,inset 0 0 1px #fff}\n    :host([led]) .led{display:inline-block}\n    :host([led=\"green\"][pressed]) .led{background:radial-gradient(circle at 35% 30%,#dcffe5,#69e78e 55%,#27994b);box-shadow:0 0 5px #69e78e9c}\n    :host([led=\"red\"][pressed]) .led{background:radial-gradient(circle at 35% 30%,#ffd6ce,#f2796c 55%,#b42c28);box-shadow:0 0 5px #f2796c9c}\n";
-const nativeButtonCSS = "/* Shared native button geometry and LED lenses. Application context owns placement. */\n#studio-refined button:disabled{opacity:.45}\n#studio-refined .sr-key>i{font-size:22px;line-height:1}\n#studio-refined .sr-refresh>i{font-size:14px}\n#studio-refined button{font:500 11px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;letter-spacing:.3px;cursor:default}\n#studio-refined .sr-key{width:var(--sr-key-size);height:var(--sr-key-size);border-radius:5px;border:1px solid #6c747f;box-shadow:var(--sr-relief);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:5px;white-space:nowrap}\n#studio-refined .sr-key:active{transform:translateY(1px)}\n#studio-refined .sr-key svg{width:18px;height:18px}\n#studio-refined .sr-power-icon{display:block;width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#88f5a7;filter:drop-shadow(0 0 2px #69e78eaa) drop-shadow(0 0 5px #69e78e66)}\n#studio-refined .sr-small-button{background:linear-gradient(#4e5c6c,#354353);color:#ecf2f9;border:1px solid #7c8ea4;border-radius:4px;min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 #ffffff15}\n#studio-refined .sr-key>span{text-align:center;line-height:1.35}\n#studio-refined .sr-refresh{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:0;min-height:22px}\n#studio-refined .sr-refresh svg{width:12px;height:12px}\n#studio-refined .sr-led-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:39px;padding:10px 16px;white-space:nowrap}\n/* All round status LEDs use the layer drawer's size, lens and glow. */\n#studio-refined{\n --sr-led-white:radial-gradient(circle at 35% 30%,#fff,#d9dee4 55%,#939da9);\n --sr-led-green:radial-gradient(circle at 35% 30%,#dcffe5,#69e78e 55%,#27994b);\n --sr-led-red:radial-gradient(circle at 35% 30%,#ffd6ce,#f2796c 55%,#b42c28);\n --sr-led-white-glow:0 0 4px #ffffff35,inset 0 0 1px #fff;\n --sr-led-green-glow:0 0 5px #69e78e9c;\n --sr-led-red-glow:0 0 5px #f2796c9c;\n}\n#studio-refined :is(.sr-led,.sr-air-dot,.sr-visibility-light,.sr-status-led){display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--sr-led-white);box-shadow:var(--sr-led-white-glow)}\n#studio-refined :is(.sr-led:not(.sr-offline),.sr-layer-row:not(.is-off) .sr-visibility-light,.sr-led-button[aria-pressed=true] .sr-status-led){background:var(--sr-led-green);box-shadow:var(--sr-led-green-glow)}\n#studio-refined :is(.sr-air-dot:not(.not-live),:is(.sr-layer-mute,.sr-master-mute-button,.sr-layer-mono,.sr-audio-mute,.sr-audio-mono)[aria-pressed=true] .sr-status-led){background:var(--sr-led-red);box-shadow:var(--sr-led-red-glow)}\n";
-const graphiteButtonCSS = "/* Approved button material; used by native buttons and studio-button[skin=\"graphite\"]. */\n/* Approved graphite facade, matte keys and asymmetric monitor recess.\n   This stylesheet changes paint only; layout and the native preview rect stay intact. */\n#studio-refined {\n  --sr-key-size:var(--studio-key-size,62px);\n  --studio-face:radial-gradient(ellipse at 35% 0%,#67707925,transparent 75%),linear-gradient(135deg,#434b53,#30373f 55%,#262c33);\n  --studio-edge:#101418;\n  --studio-relief:inset 0 1px 1px #c5d0da3b,inset 1px 0 1px #c5d0da16,inset -2px -3px 4px #05080c88,0 1px 0 #080b0d,1px 3px 3px #000a,-1px -1px 1px #090c10;\n}\n#studio-refined :is(.sr-key,.sr-small-button) {\n  background:var(--studio-face);border-color:var(--studio-edge);box-shadow:var(--studio-relief);color:#c5cdd5;\n}\n#studio-refined .sr-key {border-radius:9px;color:#adb4bb;text-shadow:0 1px 1px #0005}\n#studio-refined .sr-small-button {border-radius:6px}\n#studio-refined .sr-key.sr-amber {color:#ffd077;text-shadow:0 0 2px #ffc15b70,0 0 8px #ffad2230}\n#studio-refined .sr-key.sr-red {color:#ff1427;text-shadow:0 0 2px #ff0b2380,0 0 8px #ff001d33}\n#studio-refined .sr-key.sr-green {color:#88f5a7;text-shadow:0 0 4px #69e78e50}\n#studio-refined .sr-small-button.sr-delete {color:#ff9b8e;text-shadow:0 0 5px #ff66551f}\n#studio-refined .sr-small-button.sr-quit {color:#ff9b8e}\n#studio-refined :is(.sr-key,.sr-small-button):active:not(:disabled) {\n  box-shadow:inset 0 1px 3px #0008,0 1px 1px #0009;\n}\n";
+/* ==========================================================================
+   LMG-Systems Design System — Studio module (JS)
+   --------------------------------------------------------------------------
+   Controls of the "Studio Rack" interface, extracted from URL2KeyFill:
+     • <gain-slider>        linear gain 0–2 with a dB scale, horizontal or vertical
+     • <audio-level-meter>  stereo LED meter in dBFS, with held peaks
+     • <studio-button>      a key or button usable outside a .lg-studio scope
+     • behaviours inside .lg-studio: drawers, toggle buttons, dB steppers,
+       tooltips, meters fitted to their slot, facade height.
 
-/** Gain slider extracted from assets/interface.html; no application dependencies. */
-class GainSlider extends HTMLElement {
-  static observedAttributes = ['value', 'orientation', 'disabled', 'label'];
-  #input;
-  #scaleOrientation;
-  constructor() {
-    super();
-    this.attachShadow({mode:'open'}).innerHTML = `<style>
-    :host{display:inline-block;width:280px;color:#9aabbd;font:12px system-ui,sans-serif}
-    .track{display:flow-root;position:relative;padding-bottom:24px;margin:0 10px}
-    input{-webkit-appearance:none;appearance:none;box-sizing:border-box;display:block;width:100%;min-width:0;height:6px;margin:10px 0;border:1px solid #111820;border-radius:3px;background:linear-gradient(#0d141c,#354252);box-shadow:inset 0 1px 3px #0009;cursor:pointer}
-    input::-webkit-slider-thumb{box-sizing:border-box;-webkit-appearance:none;width:13px;height:25px;border:1px solid #84909e;border-radius:3px;background:linear-gradient(#9da7b3,#56616e 45%,#d6dde5 48%,#d6dde5 52%,#53606e 55%,#727e8b);box-shadow:0 2px 4px #0008}
-    input::-moz-range-thumb{box-sizing:border-box;width:13px;height:25px;border:1px solid #84909e;border-radius:3px;background:linear-gradient(#9da7b3,#56616e 45%,#d6dde5 48%,#d6dde5 52%,#53606e 55%,#727e8b);box-shadow:0 2px 4px #0008}
-    .scale{position:absolute;left:7.5px;right:7.5px;top:29px;height:16px}
-    .tick{position:absolute;transform:translateX(-50%);white-space:nowrap;border:0;padding:0;background:transparent;color:inherit;font:inherit;line-height:16px;cursor:pointer}
-    .tick:disabled{cursor:default;opacity:.45}
-    .tick:focus-visible{outline:1px solid #edc06b;outline-offset:2px}
-    .tick:before{content:'';position:absolute;left:50%;top:-9px;height:5px;width:2px;background:#c6d3e4;transform:translateX(-50%)}
-    :host([orientation="vertical"]){width:60px;height:200px}
-    :host([orientation="vertical"]) .track{padding:0;margin:0;height:180px}
-    :host([orientation="vertical"]) input{writing-mode:vertical-lr;direction:rtl;flex:none;width:6px;height:180px;margin:0 10px;background:linear-gradient(90deg,#0d141c,#354252);box-shadow:inset 1px 0 3px #0009}
-    :host([orientation="vertical"]) input::-webkit-slider-thumb{width:25px;height:13px;background:linear-gradient(#9da7b3,#56616e 40%,#d6dde5 44%,#d6dde5 56%,#53606e 60%,#727e8b)}
-    :host([orientation="vertical"]) input::-moz-range-thumb{width:25px;height:13px}
-    :host([orientation="vertical"]) .scale{left:29px;right:auto;top:7.5px;bottom:7.5px;height:auto}
-    :host([orientation="vertical"]) .tick{transform:translateY(50%)}
-    :host([orientation="vertical"]) .tick:before{left:-9px;top:50%;width:4px;height:2px;transform:translateY(-50%)}
-    :host([orientation="vertical"]) .tick.zero{padding-left:1ch}
-    /* Horizontal track: remove native input borders/padding from thumb travel. */
-    :host(:not([orientation="vertical"])) input{padding:0;border:0;background:transparent;box-shadow:none}
-    :host(:not([orientation="vertical"])) input::-webkit-slider-runnable-track{box-sizing:border-box;height:6px;border:1px solid #111820;border-radius:3px;background:linear-gradient(#0d141c,#354252);box-shadow:inset 0 1px 3px #0009}
-    :host(:not([orientation="vertical"])) input::-webkit-slider-thumb{margin-top:-10.5px}
-    :host(:not([orientation="vertical"])) input::-moz-range-track{box-sizing:border-box;height:6px;border:1px solid #111820;border-radius:3px;background:linear-gradient(#0d141c,#354252);box-shadow:inset 0 1px 3px #0009}
-    :host(:not([orientation="vertical"])) .scale{left:7.5px;right:7.5px}
-    input:disabled{opacity:.45;cursor:default}
-    </style><div class="track"><input type="range" min="0" max="2" step="any" value="1"><span class="scale"></span></div>`;
-    this.#input = this.shadowRoot.querySelector('input');
-    for (const type of ['input','change']) this.#input.addEventListener(type, event => {
-      event.stopPropagation();
-      this.setAttribute('value', this.#input.value);
-      this.dispatchEvent(new Event(type,{bubbles:true,composed:true}));
-    });
-    this.#input.addEventListener('keydown',event=>{
-      if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
-      event.preventDefault();
-      if(this.disabled)return;
-      const vertical=this.getAttribute('orientation')==='vertical';
-      const up=vertical?'ArrowUp':'ArrowRight',down=vertical?'ArrowDown':'ArrowLeft';
-      if(event.key!==up&&event.key!==down)return;
-      const direction=event.key===up?1:-1;
-      const db=this.decibels;
-      // Silence has no finite dB value; the first upward step enters at −60 dB.
-      const next=db===-Infinity?(direction>0?-60:-Infinity):Math.round((db+direction*.1)*10)/10;
-      this.decibels=next < -60?-Infinity:Math.min(20*Math.log10(2),next);
-      for(const type of ['input','change'])this.dispatchEvent(new Event(type,{bubbles:true,composed:true}));
-    });
-    this.#input.addEventListener('dblclick',()=>{
-      if(this.disabled) return;
-      this.value=1;
-      for(const type of ['input','change']) this.dispatchEvent(new Event(type,{bubbles:true,composed:true}));
-    });
-  }
-  connectedCallback(){this.#render();}
-  attributeChangedCallback(){this.#render();}
-  get value(){return Number(this.#input.value);}
-  set value(value){const n=Number(value);if(!Number.isFinite(n))throw new TypeError('Gain must be finite');this.setAttribute('value',String(Math.max(0,Math.min(2,n))));}
-  get decibels(){return this.value>0?20*Math.log10(this.value):-Infinity;}
-  set decibels(db){if(db!==-Infinity&&!Number.isFinite(db))throw new TypeError('Invalid dB');this.value=db===-Infinity?0:10**(db/20);}
-  get disabled(){return this.hasAttribute('disabled');}
-  set disabled(value){this.toggleAttribute('disabled',Boolean(value));}
-  #render(){
-    if(!this.#input)return;
-    const raw=this.getAttribute('value');const n=raw===null?1:Number(raw);
-    this.#input.value=String(Number.isFinite(n)?Math.max(0,Math.min(2,n)):1);
-    this.#input.disabled=this.disabled;
-    this.#input.setAttribute('aria-label',this.getAttribute('label')||'Ganho de áudio');
-    this.#input.setAttribute('aria-valuetext',this.value===0?'−∞ dB':this.decibels.toFixed(1)+' dB');
-    const vertical=this.getAttribute('orientation')==='vertical';
-    const scale=this.shadowRoot.querySelector('.scale');
-    if(this.#scaleOrientation===vertical){scale.querySelectorAll('button').forEach(b=>b.disabled=this.disabled);return;}
-    this.#scaleOrientation=vertical;scale.replaceChildren();
-    for(const db of [-Infinity,-12,-6,-3,0,2,4,5,6]){
-      const tick=document.createElement('button');tick.type='button';tick.className=db===0?'tick zero':'tick';tick.disabled=this.disabled;
-      const percent=db===-Infinity?0:Math.min(100,10**(db/20)*50);
-      tick.style[vertical?'bottom':'left']=percent+'%';
-      tick.textContent=db===-Infinity?'−∞':db>0?'+'+db:db<0?'−'+Math.abs(db):'0';
-      tick.setAttribute('aria-label','Definir ganho para '+tick.textContent+' dB');
-      tick.addEventListener('click',()=>{
-        if(this.disabled)return;
-        this.decibels=db;
-        for(const type of ['input','change'])this.dispatchEvent(new Event(type,{bubbles:true,composed:true}));
+   Classic script, no dependencies, no modules: it also runs from file:// and
+   inlined into a single HTML file. Load it with <script defer>.
+   Pairs with: lg-design-system-studio.css
+   LG-DS-STUDIO-BUILD: 2026-11-16.1
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.lgStudio) return;
+
+  const BUILD = '2026-11-16.1';
+  const emit = (el, ...types) => types.forEach(type => el.dispatchEvent(new Event(type, {bubbles: true, composed: true})));
+
+  /* ── <gain-slider> ─────────────────────────────────────────────────────────
+     Attributes: value (linear, 0–2), orientation="vertical", disabled, label.
+     Properties: value, decibels, disabled. Events: input, change.
+     Double-click resets to 0 dB; the scale marks are buttons. */
+  class GainSlider extends HTMLElement {
+    static observedAttributes = ['value', 'orientation', 'disabled', 'label'];
+    #input;
+    #scaleOrientation;
+    constructor() {
+      super();
+      this.attachShadow({mode: 'open'}).innerHTML = `<style>
+      :host{display:inline-block;width:280px;color:#9aabbd;font:12px system-ui,sans-serif}
+      .track{display:flow-root;position:relative;padding-bottom:24px;margin:0 10px}
+      input{-webkit-appearance:none;appearance:none;box-sizing:border-box;display:block;width:100%;min-width:0;height:6px;margin:10px 0;border:1px solid #111820;border-radius:3px;background:linear-gradient(#0d141c,#354252);box-shadow:inset 0 1px 3px #0009;cursor:pointer}
+      input::-webkit-slider-thumb{box-sizing:border-box;-webkit-appearance:none;width:13px;height:25px;border:1px solid #84909e;border-radius:3px;background:linear-gradient(#9da7b3,#56616e 45%,#d6dde5 48%,#d6dde5 52%,#53606e 55%,#727e8b);box-shadow:0 2px 4px #0008}
+      input::-moz-range-thumb{box-sizing:border-box;width:13px;height:25px;border:1px solid #84909e;border-radius:3px;background:linear-gradient(#9da7b3,#56616e 45%,#d6dde5 48%,#d6dde5 52%,#53606e 55%,#727e8b);box-shadow:0 2px 4px #0008}
+      .scale{position:absolute;left:7.5px;right:7.5px;top:29px;height:16px}
+      .tick{position:absolute;transform:translateX(-50%);white-space:nowrap;border:0;padding:0;background:transparent;color:inherit;font:inherit;line-height:16px;cursor:pointer}
+      .tick:disabled{cursor:default;opacity:.45}
+      .tick:focus-visible{outline:1px solid #edc06b;outline-offset:2px}
+      .tick:before{content:'';position:absolute;left:50%;top:-9px;height:5px;width:2px;background:#c6d3e4;transform:translateX(-50%)}
+      :host([orientation="vertical"]){width:60px;height:200px}
+      :host([orientation="vertical"]) .track{padding:0;margin:0;height:180px}
+      :host([orientation="vertical"]) input{writing-mode:vertical-lr;direction:rtl;flex:none;width:6px;height:180px;margin:0 10px;background:linear-gradient(90deg,#0d141c,#354252);box-shadow:inset 1px 0 3px #0009}
+      :host([orientation="vertical"]) input::-webkit-slider-thumb{width:25px;height:13px;background:linear-gradient(#9da7b3,#56616e 40%,#d6dde5 44%,#d6dde5 56%,#53606e 60%,#727e8b)}
+      :host([orientation="vertical"]) input::-moz-range-thumb{width:25px;height:13px}
+      :host([orientation="vertical"]) .scale{left:29px;right:auto;top:7.5px;bottom:7.5px;height:auto}
+      :host([orientation="vertical"]) .tick{transform:translateY(50%)}
+      :host([orientation="vertical"]) .tick:before{left:-9px;top:50%;width:4px;height:2px;transform:translateY(-50%)}
+      :host([orientation="vertical"]) .tick.zero{padding-left:1ch}
+      /* Horizontal track: remove native input borders/padding from thumb travel. */
+      :host(:not([orientation="vertical"])) input{padding:0;border:0;background:transparent;box-shadow:none}
+      :host(:not([orientation="vertical"])) input::-webkit-slider-runnable-track{box-sizing:border-box;height:6px;border:1px solid #111820;border-radius:3px;background:linear-gradient(#0d141c,#354252);box-shadow:inset 0 1px 3px #0009}
+      :host(:not([orientation="vertical"])) input::-webkit-slider-thumb{margin-top:-10.5px}
+      :host(:not([orientation="vertical"])) input::-moz-range-track{box-sizing:border-box;height:6px;border:1px solid #111820;border-radius:3px;background:linear-gradient(#0d141c,#354252);box-shadow:inset 0 1px 3px #0009}
+      :host(:not([orientation="vertical"])) .scale{left:7.5px;right:7.5px}
+      input:disabled{opacity:.45;cursor:default}
+      </style><div class="track"><input type="range" min="0" max="2" step="any" value="1"><span class="scale"></span></div>`;
+      this.#input = this.shadowRoot.querySelector('input');
+      for (const type of ['input', 'change']) this.#input.addEventListener(type, event => {
+        event.stopPropagation();
+        this.setAttribute('value', this.#input.value);
+        emit(this, type);
       });
-      scale.append(tick);
+      this.#input.addEventListener('keydown', event => {
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        if (this.disabled) return;
+        const vertical = this.getAttribute('orientation') === 'vertical';
+        const up = vertical ? 'ArrowUp' : 'ArrowRight', down = vertical ? 'ArrowDown' : 'ArrowLeft';
+        if (event.key !== up && event.key !== down) return;
+        const direction = event.key === up ? 1 : -1;
+        const db = this.decibels;
+        // Silence has no finite dB value; the first upward step enters at −60 dB.
+        const next = db === -Infinity ? (direction > 0 ? -60 : -Infinity) : Math.round((db + direction * .1) * 10) / 10;
+        this.decibels = next < -60 ? -Infinity : Math.min(20 * Math.log10(2), next);
+        emit(this, 'input', 'change');
+      });
+      this.#input.addEventListener('dblclick', () => {
+        if (this.disabled) return;
+        this.value = 1;
+        emit(this, 'input', 'change');
+      });
+    }
+    connectedCallback() { this.#render(); }
+    attributeChangedCallback() { this.#render(); }
+    get value() { return Number(this.#input.value); }
+    set value(value) { const n = Number(value); if (!Number.isFinite(n)) throw new TypeError('Gain must be finite'); this.setAttribute('value', String(Math.max(0, Math.min(2, n)))); }
+    get decibels() { return this.value > 0 ? 20 * Math.log10(this.value) : -Infinity; }
+    set decibels(db) { if (db !== -Infinity && !Number.isFinite(db)) throw new TypeError('Invalid dB'); this.value = db === -Infinity ? 0 : 10 ** (db / 20); }
+    get disabled() { return this.hasAttribute('disabled'); }
+    set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
+    #render() {
+      if (!this.#input) return;
+      const raw = this.getAttribute('value'); const n = raw === null ? 1 : Number(raw);
+      this.#input.value = String(Number.isFinite(n) ? Math.max(0, Math.min(2, n)) : 1);
+      this.#input.disabled = this.disabled;
+      this.#input.setAttribute('aria-label', this.getAttribute('label') || 'Audio gain');
+      this.#input.setAttribute('aria-valuetext', this.value === 0 ? '−∞ dB' : this.decibels.toFixed(1) + ' dB');
+      const vertical = this.getAttribute('orientation') === 'vertical';
+      const scale = this.shadowRoot.querySelector('.scale');
+      if (this.#scaleOrientation === vertical) { scale.querySelectorAll('button').forEach(b => b.disabled = this.disabled); return; }
+      this.#scaleOrientation = vertical; scale.replaceChildren();
+      for (const db of [-Infinity, -12, -6, -3, 0, 2, 4, 5, 6]) {
+        const tick = document.createElement('button'); tick.type = 'button'; tick.className = db === 0 ? 'tick zero' : 'tick'; tick.disabled = this.disabled;
+        const percent = db === -Infinity ? 0 : Math.min(100, 10 ** (db / 20) * 50);
+        tick.style[vertical ? 'bottom' : 'left'] = percent + '%';
+        tick.textContent = db === -Infinity ? '−∞' : db > 0 ? '+' + db : db < 0 ? '−' + Math.abs(db) : '0';
+        tick.setAttribute('aria-label', 'Set gain to ' + tick.textContent + ' dB');
+        tick.addEventListener('click', () => {
+          if (this.disabled) return;
+          this.decibels = db;
+          emit(this, 'input', 'change');
+        });
+        scale.append(tick);
+      }
     }
   }
-}
-if(!customElements.get('gain-slider'))customElements.define('gain-slider',GainSlider);
 
-/** Isolated display component. Levels are supplied by the host in dBFS. */
-class AudioLevelMeter extends HTMLElement {
-  static observedAttributes = ['orientation', 'compact', 'layer-compact', 'mono', 'muted', 'left', 'right'];
-  #channels = [];
-  #levels = [-Infinity, -Infinity];
-  #peaks = [-Infinity, -Infinity];
-  #expires = [0, 0];
-  #timer;
-  constructor() {
-    super();
-    const shadow = this.attachShadow({mode: 'open'});
-    shadow.innerHTML = `<style>
-      :host { display:inline-block; vertical-align:middle; --audio-led-size:8px; --audio-led-gap:3px; --audio-channel-gap:5px; --audio-meter-padding:7px; --audio-meter-background:#111820; --audio-meter-off:#303840; --audio-meter-green:#6bd78f; --audio-meter-yellow:#edc06b; --audio-meter-red:#ee8d80; }
-      .meter { display:flex; width:max-content; min-width:calc(2 * var(--audio-led-width, var(--audio-led-size)) + var(--audio-channel-gap)); justify-content:center; gap:var(--audio-channel-gap); padding:var(--audio-meter-padding); background:var(--audio-meter-background); border-radius:3px; }
-      .channel { display:flex; flex-direction:column-reverse; gap:var(--audio-led-gap); }
-      .led { flex:none; width:var(--audio-led-size); height:var(--audio-led-size); border-radius:1px; background:var(--audio-meter-off); }
-      .lit { background:var(--zone); opacity:.82; }
-      .peak { background:var(--zone); opacity:1; box-shadow:0 0 3px var(--zone); }
-      :host([orientation="horizontal"]) .meter { flex-direction:column; min-width:0; min-height:calc(2 * var(--audio-led-height, var(--audio-led-size)) + var(--audio-channel-gap)); }
-      :host([orientation="horizontal"]) .channel { flex-direction:row; }
-      :host([compact]) { --audio-led-size:2px; --audio-led-gap:1px; --audio-channel-gap:2px; --audio-meter-padding:4px; }
-      :host([layer-compact]) { --audio-led-gap:1px; --audio-channel-gap:3px; --audio-meter-padding:2px; --audio-led-width:5px; --audio-led-height:2px; }
-      :host([layer-compact]) .led { width:5px; height:2px; }
-      :host([layer-compact]) .led:nth-child(n+11) { display:none; }
-      /* Keep the stereo layout box; paint only the single visible channel's well. */
-      :host([mono]) .meter { position:relative; isolation:isolate; background:transparent; }
-      :host([mono]) .meter::before { content:''; position:absolute; z-index:-1; top:0; bottom:0; left:50%; transform:translateX(-50%); width:calc(var(--audio-led-width, var(--audio-led-size)) + 2 * var(--audio-meter-padding)); background:var(--audio-meter-background); border-radius:inherit; }
-      :host([mono][orientation="horizontal"]) .meter::before { left:0; right:0; top:50%; bottom:auto; transform:translateY(-50%); width:auto; height:calc(var(--audio-led-height, var(--audio-led-size)) + 2 * var(--audio-meter-padding)); }
-      :host([mono]) .channel:nth-child(2) { display:none; }
-      :host([muted]) :is(.lit,.peak) { background:#a4adb8; box-shadow:none; }
-    </style><div class="meter" role="img"></div>`;
-    const meter = shadow.querySelector('.meter');
-    this.#channels = [0, 1].map(() => {
-      const channel = document.createElement('div');
-      channel.className = 'channel';
-      meter.append(channel);
-      return Array.from({length:21}, (_, index) => {
-        const led = document.createElement('span');
-        led.className = 'led';
-        const db = -60 + index * 3;
-        led.style.setProperty('--zone', `var(--audio-meter-${db >= -3 ? 'red' : db >= -12 ? 'yellow' : 'green'})`);
-        channel.append(led);
-        return led;
+  /* ── <audio-level-meter> ───────────────────────────────────────────────────
+     Display only: the host supplies levels in dBFS.
+     Attributes: orientation="horizontal", compact, layer-compact, mono, muted, left, right.
+     API: levels = [L, R] (peaks held 1 s), setReading(levels, peaks), resetPeaks().
+     21 segments from −60 to 0 dBFS in 3 dB steps: green, yellow from −12, red from −3. */
+  class AudioLevelMeter extends HTMLElement {
+    static observedAttributes = ['orientation', 'compact', 'layer-compact', 'mono', 'muted', 'left', 'right'];
+    #channels = [];
+    #levels = [-Infinity, -Infinity];
+    #peaks = [-Infinity, -Infinity];
+    #expires = [0, 0];
+    #timer;
+    constructor() {
+      super();
+      const shadow = this.attachShadow({mode: 'open'});
+      shadow.innerHTML = `<style>
+        :host { display:inline-block; vertical-align:middle; --audio-led-size:8px; --audio-led-gap:3px; --audio-channel-gap:5px; --audio-meter-padding:7px; --audio-meter-background:#111820; --audio-meter-off:#303840; --audio-meter-green:#6bd78f; --audio-meter-yellow:#edc06b; --audio-meter-red:#ee8d80; }
+        .meter { display:flex; width:max-content; min-width:calc(2 * var(--audio-led-width, var(--audio-led-size)) + var(--audio-channel-gap)); justify-content:center; gap:var(--audio-channel-gap); padding:var(--audio-meter-padding); background:var(--audio-meter-background); border-radius:3px; }
+        .channel { display:flex; flex-direction:column-reverse; gap:var(--audio-led-gap); }
+        .led { flex:none; width:var(--audio-led-size); height:var(--audio-led-size); border-radius:1px; background:var(--audio-meter-off); }
+        .lit { background:var(--zone); opacity:.82; }
+        .peak { background:var(--zone); opacity:1; box-shadow:0 0 3px var(--zone); }
+        :host([orientation="horizontal"]) .meter { flex-direction:column; min-width:0; min-height:calc(2 * var(--audio-led-height, var(--audio-led-size)) + var(--audio-channel-gap)); }
+        :host([orientation="horizontal"]) .channel { flex-direction:row; }
+        :host([compact]) { --audio-led-size:2px; --audio-led-gap:1px; --audio-channel-gap:2px; --audio-meter-padding:4px; }
+        :host([layer-compact]) { --audio-led-gap:1px; --audio-channel-gap:3px; --audio-meter-padding:2px; --audio-led-width:5px; --audio-led-height:2px; }
+        :host([layer-compact]) .led { width:5px; height:2px; }
+        :host([layer-compact]) .led:nth-child(n+11) { display:none; }
+        /* Keep the stereo layout box; paint only the single visible channel's well. */
+        :host([mono]) .meter { position:relative; isolation:isolate; background:transparent; }
+        :host([mono]) .meter::before { content:''; position:absolute; z-index:-1; top:0; bottom:0; left:50%; transform:translateX(-50%); width:calc(var(--audio-led-width, var(--audio-led-size)) + 2 * var(--audio-meter-padding)); background:var(--audio-meter-background); border-radius:inherit; }
+        :host([mono][orientation="horizontal"]) .meter::before { left:0; right:0; top:50%; bottom:auto; transform:translateY(-50%); width:auto; height:calc(var(--audio-led-height, var(--audio-led-size)) + 2 * var(--audio-meter-padding)); }
+        :host([mono]) .channel:nth-child(2) { display:none; }
+        :host([muted]) :is(.lit,.peak) { background:#a4adb8; box-shadow:none; }
+      </style><div class="meter" role="img"></div>`;
+      const meter = shadow.querySelector('.meter');
+      this.#channels = [0, 1].map(() => {
+        const channel = document.createElement('div');
+        channel.className = 'channel';
+        meter.append(channel);
+        return Array.from({length: 21}, () => {
+          const led = document.createElement('span');
+          led.className = 'led';
+          channel.append(led);
+          return led;
+        });
       });
-    });
-  }
-  connectedCallback() { this.#readAttributes(); }
-  disconnectedCallback() { clearTimeout(this.#timer); }
-  attributeChangedCallback(name) {
-    if (name === 'left' || name === 'right') this.#readAttributes();
-    else this.#render();
-  }
-  /** Set instantaneous [L, R] levels. Missing/non-finite values mean silence. */
-  set levels(values) {
-    if (!Array.isArray(values) || values.length !== 2) throw new TypeError('levels requires [leftDbFS, rightDbFS]');
-    const now = performance.now();
-    this.#levels = values.map(v => typeof v === 'number' && Number.isFinite(v) ? Math.min(0, v) : -Infinity);
-    this.#levels.forEach((value, i) => {
-      if (value >= this.#peaks[i] || now >= this.#expires[i]) {
-        this.#peaks[i] = value;
-        this.#expires[i] = now + 1000;
-      }
-    });
-    this.#render();
-    this.#schedulePeakExpiry();
-  }
-  get levels() { return [...this.#levels]; }
-  /** Paint externally calibrated levels and held peaks (native audio adapter). */
-  setReading(levels, peaks = levels) {
-    if (![levels, peaks].every(v => Array.isArray(v) && v.length === 2)) throw new TypeError('Expected stereo levels and peaks');
-    const clean = values => values.map(v => typeof v === 'number' && Number.isFinite(v) ? Math.min(0, v) : -Infinity);
-    clearTimeout(this.#timer);
-    this.#levels = clean(levels);
-    this.#peaks = clean(peaks);
-    this.#render();
-  }
-  resetPeaks() {
-    this.#peaks = [...this.#levels];
-    this.#expires = [0, 0];
-    clearTimeout(this.#timer);
-    this.#render();
-  }
-  #readAttributes() {
-    const read = name => {
-      const raw = this.getAttribute(name);
-      return raw === null || raw.trim() === '' ? -Infinity : Number(raw);
-    };
-    this.levels = [read('left'), read('right')];
-  }
-  #schedulePeakExpiry() {
-    clearTimeout(this.#timer);
-    if (!this.isConnected) return;
-    const now = performance.now();
-    const pending = this.#expires.filter((expiry, i) => expiry > now && this.#peaks[i] > this.#levels[i]);
-    if (!pending.length) return;
-    this.#timer = setTimeout(() => {
-      const time = performance.now();
-      this.#peaks.forEach((_, i) => { if (time >= this.#expires[i]) this.#peaks[i] = this.#levels[i]; });
+    }
+    connectedCallback() { this.#readAttributes(); }
+    disconnectedCallback() { clearTimeout(this.#timer); }
+    attributeChangedCallback(name) {
+      if (name === 'left' || name === 'right') this.#readAttributes();
+      else this.#render();
+    }
+    /** Set instantaneous [L, R] levels. Missing/non-finite values mean silence. */
+    set levels(values) {
+      if (!Array.isArray(values) || values.length !== 2) throw new TypeError('levels requires [leftDbFS, rightDbFS]');
+      const now = performance.now();
+      this.#levels = values.map(v => typeof v === 'number' && Number.isFinite(v) ? Math.min(0, v) : -Infinity);
+      this.#levels.forEach((value, i) => {
+        if (value >= this.#peaks[i] || now >= this.#expires[i]) {
+          this.#peaks[i] = value;
+          this.#expires[i] = now + 1000;
+        }
+      });
       this.#render();
       this.#schedulePeakExpiry();
-    }, Math.max(1, Math.min(...pending) - now));
-  }
-  #render() {
-    this.#channels.forEach((segments, channel) => {
-      const thresholds = this.hasAttribute('layer-compact') ? [-60,-48,-36,-30,-24,-18,-12,-6,-3,0] : Array.from({length:21},(_,i)=>-60+i*3);
-      const peakIndex = thresholds.findLastIndex(db=>this.#peaks[channel]>=db);
-      segments.forEach((led, index) => {
-        const db=thresholds[index];
-        led.style.setProperty('--zone', `var(--audio-meter-${db >= -3 ? 'red' : db >= -12 ? 'yellow' : 'green'})`);
-        led.classList.toggle('lit', db!==undefined && this.#levels[channel] >= db);
-        led.classList.toggle('peak', peakIndex >= 0 && peakIndex === index);
+    }
+    get levels() { return [...this.#levels]; }
+    /** Paint externally calibrated levels and held peaks (native audio adapter). */
+    setReading(levels, peaks = levels) {
+      if (![levels, peaks].every(v => Array.isArray(v) && v.length === 2)) throw new TypeError('Expected stereo levels and peaks');
+      const clean = values => values.map(v => typeof v === 'number' && Number.isFinite(v) ? Math.min(0, v) : -Infinity);
+      clearTimeout(this.#timer);
+      this.#levels = clean(levels);
+      this.#peaks = clean(peaks);
+      this.#render();
+    }
+    resetPeaks() {
+      this.#peaks = [...this.#levels];
+      this.#expires = [0, 0];
+      clearTimeout(this.#timer);
+      this.#render();
+    }
+    #readAttributes() {
+      const read = name => {
+        const raw = this.getAttribute(name);
+        return raw === null || raw.trim() === '' ? -Infinity : Number(raw);
+      };
+      this.levels = [read('left'), read('right')];
+    }
+    #schedulePeakExpiry() {
+      clearTimeout(this.#timer);
+      if (!this.isConnected) return;
+      const now = performance.now();
+      const pending = this.#expires.filter((expiry, i) => expiry > now && this.#peaks[i] > this.#levels[i]);
+      if (!pending.length) return;
+      this.#timer = setTimeout(() => {
+        const time = performance.now();
+        this.#peaks.forEach((_, i) => { if (time >= this.#expires[i]) this.#peaks[i] = this.#levels[i]; });
+        this.#render();
+        this.#schedulePeakExpiry();
+      }, Math.max(1, Math.min(...pending) - now));
+    }
+    #render() {
+      const thresholds = this.hasAttribute('layer-compact') ? [-60, -48, -36, -30, -24, -18, -12, -6, -3, 0] : Array.from({length: 21}, (_, i) => -60 + i * 3);
+      this.#channels.forEach((segments, channel) => {
+        const peakIndex = thresholds.findLastIndex(db => this.#peaks[channel] >= db);
+        segments.forEach((led, index) => {
+          const db = thresholds[index];
+          led.style.setProperty('--zone', `var(--audio-meter-${db >= -3 ? 'red' : db >= -12 ? 'yellow' : 'green'})`);
+          led.classList.toggle('lit', db !== undefined && this.#levels[channel] >= db);
+          led.classList.toggle('peak', peakIndex >= 0 && peakIndex === index);
+        });
       });
-    });
-    const text = this.#levels.map((value, i) => `${i ? 'R' : 'L'}: ${value < -60 ? 'silêncio' : value.toFixed(1) + ' dBFS'}`).join('; ');
-    this.shadowRoot.querySelector('.meter').setAttribute('aria-label', text + (this.hasAttribute('muted') ? '; mute activo' : ''));
+      const text = this.#levels.map((value, i) => `${i ? 'R' : 'L'}: ${value < -60 ? 'silence' : value.toFixed(1) + ' dBFS'}`).join('; ');
+      this.shadowRoot.querySelector('.meter').setAttribute('aria-label', text + (this.hasAttribute('muted') ? '; muted' : ''));
+    }
   }
-}
-if (!customElements.get('audio-level-meter')) customElements.define('audio-level-meter', AudioLevelMeter);
 
-/** Buttons extracted from assets/interface.html; presentation and local state only. */
-class StudioButton extends HTMLElement {
-  static observedAttributes=['variant','square','led','pressed','toggle','disabled','label','skin'];
-  #button;
-  constructor(){
-    super();
-    this.attachShadow({mode:'open'}).innerHTML=`<style>${classicButtonCSS}</style><style id="graphite-style"></style><span id="studio-refined"><button type="button"><span class="led" aria-hidden="true"></span><svg class="power-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.35 5.65a9 9 0 1 0 11.3 0"/></svg><span class="text"><slot></slot></span></button></span>`;
-    this.#button=this.shadowRoot.querySelector('button');
-    this.#button.addEventListener('click',()=>{
-      if(this.hasAttribute('toggle')){
-        this.pressed=!this.pressed;
-        this.dispatchEvent(new Event('change',{bubbles:true,composed:true}));
+  /* ── <studio-button> ───────────────────────────────────────────────────────
+     A key or button that works anywhere, also outside .lg-studio: its Shadow DOM
+     adopts a copy of the studio stylesheet already loaded in the page, so the
+     look has ONE source (the CSS file) and cannot drift.
+     Attributes: square, variant="amber|green|play|delete|quit|power",
+                 led="green|red", toggle, pressed, disabled, label.
+     With toggle, a click flips `pressed` and emits `change`. */
+  let sharedSheet; // undefined = not looked for yet, null = not found
+  let sharedHref = null;
+  function findStudioSheet() {
+    if (sharedSheet) return sharedSheet;
+    sharedSheet = null; sharedHref = null;
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch (error) {
+        // Cross-origin stylesheet: its rules cannot be read; link it instead.
+        if (/lg-design-system-studio/.test(sheet.href || '')) sharedHref = sheet.href;
+        continue;
       }
+      if (![...rules].some(rule => rule.style && rule.style.getPropertyValue('--lg-studio-build'))) continue;
+      try {
+        const copy = new CSSStyleSheet();
+        copy.replaceSync([...rules].map(rule => rule.cssText).join('\n'));
+        sharedSheet = copy;
+      } catch (error) { sharedHref = sheet.href; }
+      break;
+    }
+    return sharedSheet;
+  }
+  const POWER_PATH = 'M12 3v9M6.35 5.65a9 9 0 1 0 11.3 0';
+  class StudioButton extends HTMLElement {
+    static observedAttributes = ['variant', 'square', 'led', 'pressed', 'toggle', 'disabled', 'label'];
+    #button;
+    #styled = false;
+    constructor() {
+      super();
+      this.attachShadow({mode: 'open'}).innerHTML = `<style>:host{display:inline-block;vertical-align:middle}</style><span class="lg-studio"><button type="button" part="button"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${POWER_PATH}"/></svg><span><slot></slot></span></button></span>`;
+      this.#button = this.shadowRoot.querySelector('button');
+      this.#button.addEventListener('click', () => {
+        if (!this.hasAttribute('toggle')) return;
+        this.pressed = !this.pressed;
+        emit(this, 'change');
+      });
+    }
+    connectedCallback() {
+      this.#adopt();
+      // The stylesheet may still be loading when the element is upgraded.
+      if (!this.#styled) window.addEventListener('load', () => { sharedSheet = undefined; this.#adopt(); }, {once: true});
+      this.#render();
+    }
+    attributeChangedCallback() { this.#render(); }
+    get pressed() { return this.hasAttribute('pressed'); }
+    set pressed(value) { this.toggleAttribute('pressed', Boolean(value)); }
+    get disabled() { return this.hasAttribute('disabled'); }
+    set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
+    focus(options) { this.#button.focus(options); }
+    #adopt() {
+      if (this.#styled) return;
+      const sheet = findStudioSheet();
+      if (sheet) { this.shadowRoot.adoptedStyleSheets = [sheet]; this.#styled = true; }
+      else if (sharedHref) {
+        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = sharedHref;
+        this.shadowRoot.prepend(link); this.#styled = true;
+      }
+    }
+    #render() {
+      if (!this.#button) return;
+      const variant = this.getAttribute('variant'), led = this.getAttribute('led'), square = this.hasAttribute('square');
+      const power = variant === 'power';
+      this.#button.disabled = this.disabled;
+      this.#button.className = [
+        square ? 'sr-key' : 'sr-small-button',
+        led !== null && !power ? 'sr-led-button' : '',
+        led === 'red' ? 'sr-led-red' : '',
+        variant === 'amber' ? 'sr-amber' : variant === 'green' ? 'sr-green' : variant === 'play' && this.pressed ? 'sr-red' : '',
+        variant === 'delete' ? 'sr-delete' : variant === 'quit' ? 'sr-quit' : power ? 'sr-power' : ''
+      ].filter(Boolean).join(' ');
+      const light = this.shadowRoot.querySelector('i'), icon = this.shadowRoot.querySelector('svg');
+      light.className = 'sr-status-led'; light.hidden = led === null || power;
+      icon.setAttribute('class', 'sr-power-icon'); icon.toggleAttribute('hidden', !power);
+      if (this.hasAttribute('toggle') || led !== null || variant === 'play') this.#button.setAttribute('aria-pressed', String(this.pressed));
+      else this.#button.removeAttribute('aria-pressed');
+      const label = this.getAttribute('label');
+      if (label) this.#button.setAttribute('aria-label', label); else this.#button.removeAttribute('aria-label');
+    }
+  }
+
+  for (const [name, element] of [['gain-slider', GainSlider], ['audio-level-meter', AudioLevelMeter], ['studio-button', StudioButton]])
+    if (!customElements.get(name)) customElements.define(name, element);
+
+  /* ── Behaviours inside .lg-studio ────────────────────────────────────────── */
+
+  /** Open or close a .sr-drawer. One drawer is open at a time in each chassis. */
+  function setDrawer(drawer, open) {
+    if (!drawer) return;
+    const scope = drawer.closest('.sr-chassis, .lg-studio') || document;
+    if (open) scope.querySelectorAll('.sr-drawer.open').forEach(other => { if (other !== drawer) setDrawer(other, false); });
+    const changed = drawer.classList.contains('open') !== open;
+    drawer.classList.toggle('open', open);
+    drawer.inert = !open;
+    drawer.setAttribute('aria-hidden', String(!open));
+    if (drawer.id) document.querySelectorAll('[data-sr-drawer="' + CSS.escape(drawer.id) + '"]').forEach(trigger => trigger.setAttribute('aria-expanded', String(open)));
+    if (changed) drawer.dispatchEvent(new CustomEvent('sr-drawer', {bubbles: true, detail: {open}}));
+  }
+
+  document.addEventListener('click', event => {
+    // An application handler that calls preventDefault() keeps the click for itself.
+    if (event.defaultPrevented) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || !target.closest('.lg-studio')) return;
+    // <button data-sr-drawer="id"> opens that drawer, or closes it when it is open.
+    const trigger = target.closest('[data-sr-drawer]');
+    if (trigger) { const drawer = document.getElementById(trigger.dataset.srDrawer); setDrawer(drawer, !(drawer && drawer.classList.contains('open'))); return; }
+    // <button data-sr-drawer-close> inside a drawer closes it.
+    const close = target.closest('[data-sr-drawer-close]');
+    if (close) { setDrawer(close.closest('.sr-drawer'), false); return; }
+    // <button data-sr-toggle aria-pressed="false"> flips its own state and emits `change`.
+    const toggle = target.closest('button[data-sr-toggle]');
+    if (toggle) { toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true')); emit(toggle, 'change'); return; }
+    // dB stepper: <button class="sr-gain-step" data-db-step="0.1"> beside a number input.
+    const step = target.closest('.sr-gain-step[data-db-step]');
+    if (step) {
+      const input = step.closest('.sr-db-input-wrap')?.querySelector('input');
+      if (!input || input.disabled) return;
+      const limit = (name, fallback) => input.getAttribute(name) === null || !Number.isFinite(Number(input.getAttribute(name))) ? fallback : Number(input.getAttribute(name));
+      const next = Math.round(((Number(input.value) || 0) + Number(step.dataset.dbStep)) * 10) / 10;
+      input.value = String(Math.max(limit('min', -Infinity), Math.min(limit('max', Infinity), next)));
+      emit(input, 'input', 'change');
+    }
+  });
+
+  /* Tooltip: data-sr-tooltip="Title" or "Title\nDescription". One overlay on <body>,
+     so scrolling panes never clip it. It appears after 1 s, above the element. */
+  let tooltip, tooltipTimer, tooltipOwner;
+  function hideTooltip() { clearTimeout(tooltipTimer); tooltipTimer = undefined; tooltipOwner = null; if (tooltip) tooltip.hidden = true; }
+  function showTooltip(owner) {
+    if (!owner.isConnected) return;
+    if (!tooltip) { tooltip = document.createElement('div'); tooltip.className = 'lg-studio sr-tooltip'; tooltip.setAttribute('role', 'tooltip'); document.body.append(tooltip); }
+    const [title, ...rest] = owner.dataset.srTooltip.split('\n');
+    const heading = document.createElement('strong'); heading.textContent = title;
+    tooltip.replaceChildren(heading);
+    if (rest.length) { const detail = document.createElement('span'); detail.textContent = rest.join(' '); tooltip.append(detail); }
+    tooltip.hidden = false;
+    const r = owner.getBoundingClientRect(), box = tooltip.getBoundingClientRect();
+    tooltip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - box.width - 8)) + 'px';
+    tooltip.style.top = Math.max(8, r.top - box.height - 8) + 'px';
+  }
+  function scheduleTooltip(event) {
+    const owner = event.target instanceof Element ? event.target.closest('.lg-studio [data-sr-tooltip]') : null;
+    if (!owner || owner === tooltipOwner) return;
+    hideTooltip(); tooltipOwner = owner;
+    tooltipTimer = setTimeout(() => { tooltipTimer = undefined; showTooltip(owner); }, 1000);
+  }
+  function leaveTooltip(event) {
+    if (!tooltipOwner) return;
+    const to = event.relatedTarget;
+    if (!(to instanceof Node) || !tooltipOwner.contains(to)) hideTooltip();
+  }
+  document.addEventListener('mouseover', scheduleTooltip);
+  document.addEventListener('focusin', scheduleTooltip);
+  document.addEventListener('mouseout', leaveTooltip);
+  document.addEventListener('focusout', hideTooltip);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTooltip(); });
+  window.addEventListener('scroll', hideTooltip, true);
+  window.addEventListener('resize', hideTooltip);
+
+  /* Layout observers. */
+  // The facade gradient must end where the front ends, also when the columns stack.
+  const frontLayout = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      const chassis = target.closest('.sr-chassis'); if (!chassis) continue;
+      const height = target.getBoundingClientRect().height + 'px';
+      if (chassis.style.getPropertyValue('--studio-front-height') !== height) chassis.style.setProperty('--studio-front-height', height);
+    }
+  });
+  // Fit the same square LEDs to the space given to a meter (master column, editor row).
+  const meterLayout = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const meter = target.querySelector('audio-level-meter'); if (!meter) continue;
+      const length = meter.getAttribute('orientation') === 'horizontal' ? contentRect.width : contentRect.height;
+      if (length <= 0) continue;
+      meter.style.setProperty('--audio-led-gap', '1px');
+      meter.style.setProperty('--audio-led-size', Math.max(1, Math.min(8, (length - 34) / 21)) + 'px');
+    }
+  });
+
+  /** Wire what cannot be delegated. Call it again after adding racks or meter slots. */
+  function init(root = document) {
+    root.querySelectorAll('.lg-studio .sr-front').forEach(front => frontLayout.observe(front));
+    root.querySelectorAll('.lg-studio :is(.sr-master-meter-slot, .sr-drawer-meter-slot, .sr-solo-meter, [data-sr-fit-meter])').forEach(slot => meterLayout.observe(slot));
+    // A closed drawer must not be reachable by keyboard or assistive technology.
+    root.querySelectorAll('.lg-studio .sr-drawer').forEach(drawer => {
+      const open = drawer.classList.contains('open');
+      drawer.inert = !open; drawer.setAttribute('aria-hidden', String(!open));
     });
   }
-  connectedCallback(){this.#render()}
-  attributeChangedCallback(){this.#render()}
-  get pressed(){return this.hasAttribute('pressed')}
-  set pressed(value){this.toggleAttribute('pressed',Boolean(value))}
-  get disabled(){return this.hasAttribute('disabled')}
-  set disabled(value){this.toggleAttribute('disabled',Boolean(value))}
-  focus(options){this.#button.focus(options)}
-  #render(){
-    if(!this.#button)return;
-    this.#button.disabled=this.disabled;
-    const graphite=this.getAttribute('skin')==='graphite';
-    this.shadowRoot.querySelector('#graphite-style').textContent=graphite ? nativeButtonCSS+'\n'+graphiteButtonCSS : '';
-    const variant=this.getAttribute('variant');
-    this.#button.className=(this.hasAttribute('square')?'sr-key':'sr-small-button')+
-      (this.hasAttribute('led')?' sr-led-button':'')+
-      (variant==='amber'?' sr-amber':variant==='play'&&this.pressed?' sr-red':variant==='delete'?' sr-delete':variant==='quit'?' sr-quit':variant==='power'?' sr-power':'')+
-      (this.getAttribute('led')==='red'?' sr-layer-mono':'');
-    this.#button.setAttribute('aria-pressed',String(this.pressed));
-    this.shadowRoot.querySelector('.led').classList.toggle('sr-status-led',this.hasAttribute('led')&&variant!=='power');
-    this.shadowRoot.querySelector('.power-icon').classList.toggle('sr-power-icon',variant==='power');
-    if(this.hasAttribute('toggle')||this.hasAttribute('led')||this.getAttribute('variant')==='play')this.#button.setAttribute('aria-pressed',String(this.pressed));
-    else this.#button.removeAttribute('aria-pressed');
-    const label=this.getAttribute('label');
-    if(label)this.#button.setAttribute('aria-label',label);else this.#button.removeAttribute('aria-label');
-  }
-}
-if(!customElements.get('studio-button'))customElements.define('studio-button',StudioButton);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
+  else init();
+
+  window.lgStudio = {build: BUILD, init, setDrawer, hideTooltip, GainSlider, AudioLevelMeter, StudioButton};
+})();
 </script>
-<!-- END GENERATED AUDIO CONTROLS -->
+<!-- END GENERATED STUDIO MODULE JS -->
 <script>
 (()=>{
 const root=document.getElementById('studio-refined'),chassis=root.querySelector('.sr-chassis'),list=root.querySelector('.sr-layer-list'),setup=root.querySelector('.sr-setup-drawer'),drawer=root.querySelector('.sr-layer-drawer'),modal=root.querySelector('.sr-modal'),feedback=root.querySelector('.sr-feedback');
@@ -912,7 +1246,7 @@ function attachMonitorTooltip(button,mode,global){
  button.addEventListener('mouseenter',schedule);button.addEventListener('focus',schedule);button.addEventListener('mouseleave',hideMonitorTooltip);button.addEventListener('blur',hideMonitorTooltip);button.addEventListener('keydown',e=>{if(e.key==='Escape')hideMonitorTooltip();});
 }
 window.addEventListener('scroll',hideMonitorTooltip,true);window.addEventListener('resize',hideMonitorTooltip);
-function drawAudio(){if(!state)return;const ids=new Set([...state.layers.map(l=>l.id),'output']);for(const [id,el] of audioStrips)if(!ids.has(id)){el.remove();audioStrips.delete(id);}const sources=[...state.layers,{id:'output',name:'PROGRAM',gain:state.audioGain??1,mono:state.audioMono,muted:state.audioMuted,left:state.audioLeft,right:state.audioRight}];sources.forEach(layer=>{const global=layer.id==='output';let el=audioStrips.get(layer.id);if(!el){el=document.createElement('section');el.className='sr-audio-strip';el.dataset.id=layer.id;const title=document.createElement('span');title.className='sr-audio-title';el.append(title);el.insertAdjacentHTML('beforeend','<span class="sr-audio-db"></span><div class="sr-vertical-controls"><gain-slider orientation="vertical" value="1"></gain-slider></div><span class="sr-audio-active" role="status"><i class="sr-status-led" aria-hidden="true"></i>ACTIVE</span><div class="sr-audio-buttons"></div>');el.querySelector('.sr-audio-title').after(el.querySelector('.sr-audio-active'));el.querySelector('.sr-vertical-controls').append(createAudioMeter('sr-vertical-meter'));const sendField=(field,value)=>send(global?'audioGlobal':'layer',{...(global?{}:{id:layer.id}),[field]:value});const input=el.querySelector('gain-slider');input.addEventListener('input',()=>{readout();sendField('gain',Number(input.value));});function readout(){const gain=Number(input.value);el.querySelector('.sr-audio-db').textContent=gain>0?(20*Math.log10(gain)).toFixed(1)+' dB':'−∞ dB';}['left','right','mono','muted','pfl','afl'].forEach(field=>{const b=document.createElement('button');b.type='button';b.className='sr-small-button sr-led-button sr-audio-'+(field==='muted'?'mute':field);b.innerHTML='<i class="sr-status-led" aria-hidden="true"></i>'+({left:'L',right:'R',mono:'MONO',muted:'MUTE',pfl:'PFL MON.',afl:'AFL MON.'})[field];b.dataset.field=field;if(field==='pfl'||field==='afl')attachMonitorTooltip(b,field,global);else b.title=field==='left'||field==='right'?(global?'Enable output channel':'Select input channel before mono'):'';b.onclick=()=>{const value=b.getAttribute('aria-pressed')!=='true';if(field==='pfl'||field==='afl')send('audioMonitor',{id:layer.id,mode:field});else if(global&&field==='muted')send('audioMute',{value});else sendField(field,value);};el.querySelector('.sr-audio-buttons').append(b);});audioStrips.set(layer.id,el);}const host=root.querySelector(global?'.sr-audio-output':'.sr-audio-lanes');const index=global?0:state.layers.indexOf(layer);if(host.children[index]!==el)host.insertBefore(el,host.children[index]||null);el.querySelector('.sr-audio-title').textContent=global?'PROGRAM':String(index+1).padStart(2,'0')+' · '+layer.name;el.querySelector('.sr-audio-title').title=layer.name;el.classList.toggle('is-hidden',!global&&!layer.visible);const active=el.querySelector('.sr-audio-active');active.classList.toggle('is-active',!global&&!!layer.visible);active.classList.toggle('is-output',global);active.setAttribute('aria-hidden',String(global));active.setAttribute('aria-label',layer.visible?'Layer active':'Layer inactive');el.querySelector('gain-slider').setAttribute('label','Audio gain · '+layer.name);if(document.activeElement!==el.querySelector('gain-slider'))el.querySelector('gain-slider').value=layer.gain;const g=Number(el.querySelector('gain-slider').value);el.querySelector('.sr-audio-db').textContent=g>0?(20*Math.log10(g)).toFixed(1)+' dB':'−∞ dB';el.querySelectorAll('[data-field]').forEach(b=>{const f=b.dataset.field;b.setAttribute('aria-pressed',String((f==='pfl'||f==='afl')?(global?(!!state.monitorOutput&&(f==='pfl'?!!state.monitorOutputPFL:!state.monitorOutputPFL)):((state.monitoredLayers||[]).includes(layer.id)&&(f==='afl'?(state.monitoredAFL||[]).includes(layer.id):!(state.monitoredAFL||[]).includes(layer.id)))):(f==='left'||f==='right'?layer[f]!==false:!!layer[f])));});el.classList.toggle('is-mono',!!layer.mono);el.classList.toggle('is-audio-muted',!!layer.muted||(!global&&!layer.visible));});root.querySelector('.sr-listen-label').textContent=state.monitorOutput?'LOCAL MONITOR · OUTPUT · '+(state.monitorOutputPFL?'PFL':'AFL'):(state.monitoredLayers||[]).length?'LOCAL MONITOR · '+state.monitoredLayers.length+' LAYERS':'LOCAL MONITOR OFF';paintDrawerAudio();}
+function drawAudio(){if(!state)return;const ids=new Set([...state.layers.map(l=>l.id),'output']);for(const [id,el] of audioStrips)if(!ids.has(id)){el.remove();audioStrips.delete(id);}const sources=[...state.layers,{id:'output',name:'PROGRAM',gain:state.audioGain??1,mono:state.audioMono,muted:state.audioMuted,left:state.audioLeft,right:state.audioRight}];sources.forEach(layer=>{const global=layer.id==='output';let el=audioStrips.get(layer.id);if(!el){el=document.createElement('section');el.className='sr-audio-strip';el.dataset.id=layer.id;const title=document.createElement('span');title.className='sr-audio-title';el.append(title);el.insertAdjacentHTML('beforeend','<span class="sr-audio-db"></span><div class="sr-vertical-controls"><gain-slider orientation="vertical" value="1"></gain-slider></div><span class="sr-audio-active" role="status"><i class="sr-status-led" aria-hidden="true"></i>ACTIVE</span><div class="sr-audio-buttons"></div>');el.querySelector('.sr-audio-title').after(el.querySelector('.sr-audio-active'));el.querySelector('.sr-vertical-controls').append(createAudioMeter('sr-vertical-meter'));const sendField=(field,value)=>send(global?'audioGlobal':'layer',{...(global?{}:{id:layer.id}),[field]:value});const input=el.querySelector('gain-slider');input.addEventListener('input',()=>{readout();sendField('gain',Number(input.value));});function readout(){const gain=Number(input.value);el.querySelector('.sr-audio-db').textContent=gain>0?(20*Math.log10(gain)).toFixed(1)+' dB':'−∞ dB';}['left','right','mono','muted','pfl','afl'].forEach(field=>{const b=document.createElement('button');b.type='button';b.className='sr-small-button sr-led-button '+(field==='mono'||field==='muted'?'sr-led-red ':'')+'sr-audio-'+(field==='muted'?'mute':field);b.innerHTML='<i class="sr-status-led" aria-hidden="true"></i>'+({left:'L',right:'R',mono:'MONO',muted:'MUTE',pfl:'PFL MON.',afl:'AFL MON.'})[field];b.dataset.field=field;if(field==='pfl'||field==='afl')attachMonitorTooltip(b,field,global);else b.title=field==='left'||field==='right'?(global?'Enable output channel':'Select input channel before mono'):'';b.onclick=()=>{const value=b.getAttribute('aria-pressed')!=='true';if(field==='pfl'||field==='afl')send('audioMonitor',{id:layer.id,mode:field});else if(global&&field==='muted')send('audioMute',{value});else sendField(field,value);};el.querySelector('.sr-audio-buttons').append(b);});audioStrips.set(layer.id,el);}const host=root.querySelector(global?'.sr-audio-output':'.sr-audio-lanes');const index=global?0:state.layers.indexOf(layer);if(host.children[index]!==el)host.insertBefore(el,host.children[index]||null);el.querySelector('.sr-audio-title').textContent=global?'PROGRAM':String(index+1).padStart(2,'0')+' · '+layer.name;el.querySelector('.sr-audio-title').title=layer.name;el.classList.toggle('is-hidden',!global&&!layer.visible);const active=el.querySelector('.sr-audio-active');active.classList.toggle('is-active',!global&&!!layer.visible);active.classList.toggle('is-output',global);active.setAttribute('aria-hidden',String(global));active.setAttribute('aria-label',layer.visible?'Layer active':'Layer inactive');el.querySelector('gain-slider').setAttribute('label','Audio gain · '+layer.name);if(document.activeElement!==el.querySelector('gain-slider'))el.querySelector('gain-slider').value=layer.gain;const g=Number(el.querySelector('gain-slider').value);el.querySelector('.sr-audio-db').textContent=g>0?(20*Math.log10(g)).toFixed(1)+' dB':'−∞ dB';el.querySelectorAll('[data-field]').forEach(b=>{const f=b.dataset.field;b.setAttribute('aria-pressed',String((f==='pfl'||f==='afl')?(global?(!!state.monitorOutput&&(f==='pfl'?!!state.monitorOutputPFL:!state.monitorOutputPFL)):((state.monitoredLayers||[]).includes(layer.id)&&(f==='afl'?(state.monitoredAFL||[]).includes(layer.id):!(state.monitoredAFL||[]).includes(layer.id)))):(f==='left'||f==='right'?layer[f]!==false:!!layer[f])));});el.classList.toggle('is-mono',!!layer.mono);el.classList.toggle('is-audio-muted',!!layer.muted||(!global&&!layer.visible));});root.querySelector('.sr-listen-label').textContent=state.monitorOutput?'LOCAL MONITOR · OUTPUT · '+(state.monitorOutputPFL?'PFL':'AFL'):(state.monitoredLayers||[]).length?'LOCAL MONITOR · '+state.monitoredLayers.length+' LAYERS':'LOCAL MONITOR OFF';paintDrawerAudio();}
 function paintDrawerAudio(){for(const [id,el] of audioStrips)paintAudioMeter(el.querySelector('.sr-audio-meter'),id==='output'?masterMeterLevels:audioMeterLevels.get(id));}
 function insertion(y){const rows=[...list.querySelectorAll('.sr-layer-row')].filter(r=>r.dataset.id!==drag.id);let index=rows.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.top+b.height/2;});if(index<0)index=rows.length;const lr=list.getBoundingClientRect();let top=0;if(rows.length)top=index===0?rows[0].getBoundingClientRect().top-lr.top-5:index===rows.length?rows.at(-1).getBoundingClientRect().bottom-lr.top+4:(rows[index-1].getBoundingClientRect().bottom+rows[index].getBoundingClientRect().top)/2-lr.top;return {index,top:unscaled(top)+list.scrollTop};}
 function scrollDrag(){if(!drag?.active)return;const r=list.getBoundingClientRect();if(drag.y<r.top+30)list.scrollTop-=7;if(drag.y>r.bottom-30)list.scrollTop+=7;const at=insertion(drag.y);drag.index=at.index;drag.line.style.top=at.top+'px';requestAnimationFrame(scrollDrag);}
