@@ -30,11 +30,11 @@ Points to handle with the translation:
   the old names; no change needed there.
 - Run CTest, the Python tests and the native smoke test after the change.
 
-## 2. Twin application: SwitcherHUB
+## 2. Shared look with SwitcherHUB
 
-SwitcherHUB (simulator and proxy for Blackmagic Design ATEM switchers, also by
-LMG-Systems) is the twin of URL2KeyFill: same visual concept and same layered
-architecture (portable core, native host per platform, "Studio Rack" HTML/CSS interface).
+SwitcherHUB, a simulator and proxy for Blackmagic Design ATEM switchers made by
+LMG-Systems, is a separate product: both applications work with Blackmagic Design
+equipment, but not the same devices. What they share is the "Studio Rack" interface look.
 
 - The Studio Rack look and its controls (`studio-button`, `gain-slider`,
   `audio-level-meter`) now live in the Studio module of the LMG-Systems Design System.

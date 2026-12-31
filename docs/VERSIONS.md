@@ -100,7 +100,7 @@ macOS Apple Silicon (M1 and later), macOS 13 or later; native Release arm64 buil
 
 ## 0.7.1
 
-Rebuild of 0.7.0 for publication under LMG-Systems. No functional changes.
+Rebuild of 0.7.0 for its first public release. No functional changes.
 - The build maps source and CEF paths to relative ones (`-ffile-prefix-map`), so the binaries no longer contain the build machine's directory names.
 
 macOS Apple Silicon (M1 and later), macOS 13 or later; native Release arm64 build with DeckLink enabled. Ad-hoc signed, not Apple notarized. The ZIP contains the application; SHA256SUMS.txt provides the archive checksum.
