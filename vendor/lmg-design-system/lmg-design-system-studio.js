@@ -4,20 +4,20 @@
    Controls of the "Studio Rack" interface, extracted from URL2KeyFill:
      • <gain-slider>        linear gain 0–2 with a dB scale, horizontal or vertical
      • <audio-level-meter>  stereo LED meter in dBFS, with held peaks
-     • <studio-button>      a key or button usable outside a .lg-studio scope
-     • behaviours inside .lg-studio: drawers, toggle buttons, dB steppers,
+     • <studio-button>      a key or button usable outside a .lmg-studio scope
+     • behaviours inside .lmg-studio: drawers, toggle buttons, dB steppers,
        tooltips, meters fitted to their slot, facade height.
 
    Classic script, no dependencies, no modules: it also runs from file:// and
    inlined into a single HTML file. Load it with <script defer>.
-   Pairs with: lg-design-system-studio.css
-   LG-DS-STUDIO-BUILD: 2026-11-16.1
+   Pairs with: lmg-design-system-studio.css
+   LMG-DS-STUDIO-BUILD: 2026-12-31.1
    ========================================================================== */
 (function () {
   'use strict';
-  if (window.lgStudio) return;
+  if (window.lmgStudio) return;
 
-  const BUILD = '2026-11-16.1';
+  const BUILD = '2026-12-31.1';
   const emit = (el, ...types) => types.forEach(type => el.dispatchEvent(new Event(type, {bubbles: true, composed: true})));
 
   /* ── <gain-slider> ─────────────────────────────────────────────────────────
@@ -240,7 +240,7 @@
   }
 
   /* ── <studio-button> ───────────────────────────────────────────────────────
-     A key or button that works anywhere, also outside .lg-studio: its Shadow DOM
+     A key or button that works anywhere, also outside .lmg-studio: its Shadow DOM
      adopts a copy of the studio stylesheet already loaded in the page, so the
      look has ONE source (the CSS file) and cannot drift.
      Attributes: square, variant="amber|green|play|delete|quit|power",
@@ -255,10 +255,10 @@
       let rules;
       try { rules = sheet.cssRules; } catch (error) {
         // Cross-origin stylesheet: its rules cannot be read; link it instead.
-        if (/lg-design-system-studio/.test(sheet.href || '')) sharedHref = sheet.href;
+        if (/lmg-design-system-studio/.test(sheet.href || '')) sharedHref = sheet.href;
         continue;
       }
-      if (![...rules].some(rule => rule.style && rule.style.getPropertyValue('--lg-studio-build'))) continue;
+      if (![...rules].some(rule => rule.style && rule.style.getPropertyValue('--lmg-studio-build'))) continue;
       try {
         const copy = new CSSStyleSheet();
         copy.replaceSync([...rules].map(rule => rule.cssText).join('\n'));
@@ -275,7 +275,7 @@
     #styled = false;
     constructor() {
       super();
-      this.attachShadow({mode: 'open'}).innerHTML = `<style>:host{display:inline-block;vertical-align:middle}</style><span class="lg-studio"><button type="button" part="button"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${POWER_PATH}"/></svg><span><slot></slot></span></button></span>`;
+      this.attachShadow({mode: 'open'}).innerHTML = `<style>:host{display:inline-block;vertical-align:middle}</style><span class="lmg-studio"><button type="button" part="button"><i aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${POWER_PATH}"/></svg><span><slot></slot></span></button></span>`;
       this.#button = this.shadowRoot.querySelector('button');
       this.#button.addEventListener('click', () => {
         if (!this.hasAttribute('toggle')) return;
@@ -329,12 +329,12 @@
   for (const [name, element] of [['gain-slider', GainSlider], ['audio-level-meter', AudioLevelMeter], ['studio-button', StudioButton]])
     if (!customElements.get(name)) customElements.define(name, element);
 
-  /* ── Behaviours inside .lg-studio ────────────────────────────────────────── */
+  /* ── Behaviours inside .lmg-studio ────────────────────────────────────────── */
 
   /** Open or close a .sr-drawer. One drawer is open at a time in each chassis. */
   function setDrawer(drawer, open) {
     if (!drawer) return;
-    const scope = drawer.closest('.sr-chassis, .lg-studio') || document;
+    const scope = drawer.closest('.sr-chassis, .lmg-studio') || document;
     if (open) scope.querySelectorAll('.sr-drawer.open').forEach(other => { if (other !== drawer) setDrawer(other, false); });
     const changed = drawer.classList.contains('open') !== open;
     drawer.classList.toggle('open', open);
@@ -348,7 +348,7 @@
     // An application handler that calls preventDefault() keeps the click for itself.
     if (event.defaultPrevented) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (!target || !target.closest('.lg-studio')) return;
+    if (!target || !target.closest('.lmg-studio')) return;
     // <button data-sr-drawer="id"> opens that drawer, or closes it when it is open.
     const trigger = target.closest('[data-sr-drawer]');
     if (trigger) { const drawer = document.getElementById(trigger.dataset.srDrawer); setDrawer(drawer, !(drawer && drawer.classList.contains('open'))); return; }
@@ -376,7 +376,7 @@
   function hideTooltip() { clearTimeout(tooltipTimer); tooltipTimer = undefined; tooltipOwner = null; if (tooltip) tooltip.hidden = true; }
   function showTooltip(owner) {
     if (!owner.isConnected) return;
-    if (!tooltip) { tooltip = document.createElement('div'); tooltip.className = 'lg-studio sr-tooltip'; tooltip.setAttribute('role', 'tooltip'); document.body.append(tooltip); }
+    if (!tooltip) { tooltip = document.createElement('div'); tooltip.className = 'lmg-studio sr-tooltip'; tooltip.setAttribute('role', 'tooltip'); document.body.append(tooltip); }
     const [title, ...rest] = owner.dataset.srTooltip.split('\n');
     const heading = document.createElement('strong'); heading.textContent = title;
     tooltip.replaceChildren(heading);
@@ -387,7 +387,7 @@
     tooltip.style.top = Math.max(8, r.top - box.height - 8) + 'px';
   }
   function scheduleTooltip(event) {
-    const owner = event.target instanceof Element ? event.target.closest('.lg-studio [data-sr-tooltip]') : null;
+    const owner = event.target instanceof Element ? event.target.closest('.lmg-studio [data-sr-tooltip]') : null;
     if (!owner || owner === tooltipOwner) return;
     hideTooltip(); tooltipOwner = owner;
     tooltipTimer = setTimeout(() => { tooltipTimer = undefined; showTooltip(owner); }, 1000);
@@ -427,10 +427,10 @@
 
   /** Wire what cannot be delegated. Call it again after adding racks or meter slots. */
   function init(root = document) {
-    root.querySelectorAll('.lg-studio .sr-front').forEach(front => frontLayout.observe(front));
-    root.querySelectorAll('.lg-studio :is(.sr-master-meter-slot, .sr-drawer-meter-slot, .sr-solo-meter, [data-sr-fit-meter])').forEach(slot => meterLayout.observe(slot));
+    root.querySelectorAll('.lmg-studio .sr-front').forEach(front => frontLayout.observe(front));
+    root.querySelectorAll('.lmg-studio :is(.sr-master-meter-slot, .sr-drawer-meter-slot, .sr-solo-meter, [data-sr-fit-meter])').forEach(slot => meterLayout.observe(slot));
     // A closed drawer must not be reachable by keyboard or assistive technology.
-    root.querySelectorAll('.lg-studio .sr-drawer').forEach(drawer => {
+    root.querySelectorAll('.lmg-studio .sr-drawer').forEach(drawer => {
       const open = drawer.classList.contains('open');
       drawer.inert = !open; drawer.setAttribute('aria-hidden', String(!open));
     });
@@ -438,5 +438,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
   else init();
 
-  window.lgStudio = {build: BUILD, init, setDrawer, hideTooltip, GainSlider, AudioLevelMeter, StudioButton};
+  window.lmgStudio = {build: BUILD, init, setDrawer, hideTooltip, GainSlider, AudioLevelMeter, StudioButton};
 })();

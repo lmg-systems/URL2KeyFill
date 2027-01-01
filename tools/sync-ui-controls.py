@@ -3,7 +3,7 @@
 
 The look and the controls of the interface (graphite chassis, keys, LEDs, monitor,
 drawers, <gain-slider>, <audio-level-meter>, <studio-button>) come from the Studio module
-of the LMG-Systems Design System. A copy of its two files lives in vendor/lg-design-system/.
+of the LMG-Systems Design System. A copy of its two files lives in vendor/lmg-design-system/.
 The WKWebView loads one local file under a policy that forbids external resources, so
 this tool copies them into the GENERATED blocks of assets/interface.html.
 
@@ -17,13 +17,13 @@ import argparse
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VENDOR = ROOT / 'vendor/lg-design-system'
+VENDOR = ROOT / 'vendor/lmg-design-system'
 TARGET = ROOT / 'assets/interface.html'
-CSS = 'lg-design-system-studio.css'
-JS = 'lg-design-system-studio.js'
+CSS = 'lmg-design-system-studio.css'
+JS = 'lmg-design-system-studio.js'
 CSS_START, CSS_END = '<!-- BEGIN GENERATED STUDIO MODULE CSS -->', '<!-- END GENERATED STUDIO MODULE CSS -->'
 JS_START, JS_END = '<!-- BEGIN GENERATED STUDIO MODULE JS -->', '<!-- END GENERATED STUDIO MODULE JS -->'
-STAMP = re.compile(r'LG-DS-STUDIO-BUILD: (\S+)')
+STAMP = re.compile(r'LMG-DS-STUDIO-BUILD: (\S+)')
 
 
 def replace_block(html, start, end, body):
@@ -37,7 +37,7 @@ def replace_block(html, start, end, body):
 def stamp(text, name):
     match = STAMP.search(text)
     if not match:
-        raise SystemExit(name + ' has no LG-DS-STUDIO-BUILD stamp.')
+        raise SystemExit(name + ' has no LMG-DS-STUDIO-BUILD stamp.')
     return match.group(1)
 
 
@@ -62,7 +62,7 @@ def main():
     updated = replace_block(updated, JS_START, JS_END, '<script>\n' + js + '</script>')
     if args.check:
         if updated != html:
-            raise SystemExit('assets/interface.html is stale against vendor/lg-design-system. Run tools/sync-ui-controls.py.')
+            raise SystemExit('assets/interface.html is stale against vendor/lmg-design-system. Run tools/sync-ui-controls.py.')
         print('The interface embeds the vendored Studio module, build ' + stamp(css, CSS) + '.')
     elif updated != html:
         TARGET.write_text(updated)

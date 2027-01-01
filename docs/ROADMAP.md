@@ -38,7 +38,7 @@ equipment, but not the same devices. What they share is the "Studio Rack" interf
 
 - The Studio Rack look and its controls (`studio-button`, `gain-slider`,
   `audio-level-meter`) now live in the Studio module of the LMG-Systems Design System.
-  URL2KeyFill uses a vendored copy (`vendor/lg-design-system/`), embedded into
+  URL2KeyFill uses a vendored copy (`vendor/lmg-design-system/`), embedded into
   `assets/interface.html` by `tools/sync-ui-controls.py`; the former `components/` folder
   is gone.
 - Changes to the shared look are made once, in the Design System, and adopted by both.
